@@ -1,0 +1,18 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/attendance/page": "/attendance",
+  "/audit/page": "/audit",
+  "/companies/page": "/companies",
+  "/deductions/page": "/deductions",
+  "/departments/page": "/departments",
+  "/employees/[id]/page": "/employees/[id]",
+  "/employees/page": "/employees",
+  "/import/page": "/import",
+  "/leave/page": "/leave",
+  "/login/page": "/login",
+  "/me/page": "/me",
+  "/page": "/",
+  "/payroll/page": "/payroll",
+  "/tickets/page": "/tickets",
+  "/users/page": "/users"
+}
