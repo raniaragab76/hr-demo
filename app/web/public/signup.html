@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنشاء حساب — نظام الموارد البشرية</title>
+<style>
+  :root{--bg:#F6F7F9;--card:#fff;--line:#E5E8ED;--ink:#101828;--muted:#667085;--navy:#1B3A5B;--warn:#B54708}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%;max-width:460px;padding:26px}
+  .head{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+  .mark{background:var(--navy);color:#fff;font-weight:800;border-radius:10px;padding:10px 12px;letter-spacing:.5px}
+  h1{font-size:18px;margin:0}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+  label{display:block;font-size:12.5px;font-weight:700;margin:12px 0 6px}
+  input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
+  input:focus{outline:2px solid rgba(27,58,91,.25);border-color:var(--navy)}
+  .btn{margin-top:18px;width:100%;padding:12px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .msg{margin-top:12px;font-size:13px;color:var(--warn);min-height:18px}
+  .note{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.7}
+  .foot{margin-top:16px;font-size:12.5px;text-align:center}
+  a{color:var(--navy)}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="mark">HR</div>
+      <div>
+        <h1>نظام الموارد البشرية</h1>
+        <div class="sub">أنشئ حساب شركتك في دقيقة</div>
+      </div>
+    </div>
+
+    <form id="f">
+      <label for="company_name">اسم الشركة <span style="color:#B54708">*</span></label>
+      <input id="company_name" name="company_name" autocomplete="organization" required>
+
+      <label for="full_name">اسمك</label>
+      <input id="full_name" name="full_name" autocomplete="name">
+
+      <label for="username">اسم المستخدم <span style="color:#B54708">*</span></label>
+      <input id="username" name="username" autocomplete="username" placeholder="حروف إنجليزية وأرقام، مثال: hr.acme" required>
+
+      <label for="password">كلمة السر <span style="color:#B54708">*</span></label>
+      <input id="password" name="password" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل" required>
+
+      <button class="btn" id="go" type="submit">إنشاء الحساب</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <div class="note">
+      يبدأ حسابك بفترة تجريبية ١٤ يومًا، وتجد داخله أقسامًا وأنواع إجازات وثلاثة موظفين نموذجيين لتبدأ العمل فورًا.
+      كل حساب منفصل تمامًا عن غيره.
+    </div>
+    <div class="foot"><a href="/login">لديك حساب بالفعل؟ سجّل الدخول</a></div>
+  </div>
+
+<script>
+  var f = document.getElementById('f');
+  var msg = document.getElementById('msg');
+  var go = document.getElementById('go');
+
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    msg.textContent = '';
+    var body = {
+      company_name: document.getElementById('company_name').value.trim(),
+      full_name: document.getElementById('full_name').value.trim(),
+      username: document.getElementById('username').value.trim().toLowerCase(),
+      password: document.getElementById('password').value
+    };
+    if (!body.company_name || !body.username || !body.password) {
+      msg.textContent = 'اكتب اسم الشركة واسم المستخدم وكلمة السر';
+      return;
+    }
+    go.disabled = true;
+    go.textContent = 'جارٍ الإنشاء...';
+    try {
+      var res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        msg.textContent = data.error || 'تعذر إنشاء الحساب، حاول مرة أخرى';
+        go.disabled = false;
+        go.textContent = 'إنشاء الحساب';
+        return;
+      }
+      localStorage.setItem('hr_token', data.token);
+      localStorage.setItem('hr_user', JSON.stringify(data.user));
+      localStorage.setItem('hr_lang', 'ar');
+      localStorage.setItem('hr_theme', data.user.theme || 'theme-clean');
+      location.href = '/employees';
+    } catch (err) {
+      msg.textContent = 'تعذر الاتصال بالخادم، حاول مرة أخرى';
+      go.disabled = false;
+      go.textContent = 'إنشاء الحساب';
+    }
+  });
+</script>
+</body>
+</html>
