@@ -1,0 +1,102 @@
+<%- include('partials/top', { subtitle: t('imp.sub') }) %>
+
+<% if (flash) { %><div class="flash ok"><%= t('imp.done') %></div><% } %>
+<% if (err) { %><div class="flash bad"><%= t('imp.err.' + err) %></div><% } %>
+<% if (counts) { %>
+  <div class="flash ok">
+    <%= t('imp.result') %>:
+    <strong><%= counts.created %></strong> <%= t('imp.added') %> ·
+    <strong><%= counts.skipped %></strong> <%= t('imp.skipped') %> ·
+    <strong><%= counts.failed %></strong> <%= t('imp.failed') %>
+  </div>
+<% } %>
+
+<% if (preview) { %>
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('imp.preview') %> · <span class="muted tiny" dir="ltr"><%= filename %></span></h2>
+      <div class="toolbar-actions">
+        <span class="badge s-done"><%= summary.new %> <%= t('imp.new') %></span>
+        <span class="badge s-no_show"><%= summary.dup %> <%= t('imp.dup') %></span>
+        <span class="badge s-cancelled"><%= summary.error %> <%= t('imp.error') %></span>
+      </div>
+    </header>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th><%= t('common.name') %></th><th><%= t('common.phone') %></th>
+          <th><%= t('patients.gender') %></th><th><%= t('patients.birth_date') %></th>
+          <th><%= t('patients.national_id') %></th><th><%= t('common.status') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% preview.forEach(p => { %>
+          <tr class="<%= p.status === 'error' ? 'row-bad' : (p.status === 'dup' ? 'row-soft' : '') %>">
+            <td class="tiny muted"><%= p.line %></td>
+            <td><strong><%= p.full_name || '—' %></strong></td>
+            <td class="mono"><%= p.phone || '—' %></td>
+            <td><%= p.gender ? t('patients.' + p.gender) : '—' %></td>
+            <td class="mono"><%= p.birth_date || '—' %></td>
+            <td class="mono tiny"><%= p.national_id || '—' %></td>
+            <td>
+              <% if (p.status === 'new') { %><span class="badge s-done"><%= t('imp.new') %></span>
+              <% } else if (p.status === 'dup') { %><span class="badge s-no_show"><%= t('imp.dup') %></span>
+              <% } else { %><span class="badge s-cancelled"><%= t('imp.error') %> · <%= t('imp.bad.' + p.error) %></span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <form method="post" action="/import/commit" class="form-actions">
+      <input type="hidden" name="filename" value="<%= filename %>">
+      <textarea name="payload" hidden><%= payload %></textarea>
+      <a class="btn ghost" href="/import"><%= t('common.cancel') %></a>
+      <button class="btn" type="submit" <%= summary.new ? '' : 'disabled' %>>
+        <%= t('imp.commit') %> (<%= summary.new %>)
+      </button>
+    </form>
+  </section>
+<% } else { %>
+  <div class="grid-2">
+    <section class="card">
+      <header class="card-head"><h2><%= t('imp.upload') %></h2></header>
+      <form method="post" action="/import" enctype="multipart/form-data" class="mini-grid">
+        <label class="span-2"><span><%= t('imp.file') %></span>
+          <input class="input" type="file" name="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        </label>
+        <button class="btn span-2" type="submit"><%= t('imp.read') %></button>
+      </form>
+      <p class="note"><%= t('imp.hint') %></p>
+      <p class="muted tiny">
+        <%= t('imp.template_hint') %>:
+        <a href="/import/template.csv"><%= t('imp.template') %></a>
+      </p>
+      <p class="muted tiny"><%= t('imp.cols') %>: الاسم · الهاتف · النوع · تاريخ الميلاد · الرقم القومي · العنوان · ملاحظات</p>
+    </section>
+
+    <aside class="side-col">
+      <section class="card">
+        <header class="card-head"><h2><%= t('imp.batches') %></h2></header>
+        <% if (!batches.length) { %>
+          <p class="empty"><%= t('imp.none') %></p>
+        <% } else { %>
+          <table class="table">
+            <thead><tr><th><%= t('audit.when') %></th><th><%= t('imp.file') %></th><th><%= t('imp.added') %></th><th><%= t('audit.actor') %></th></tr></thead>
+            <tbody>
+              <% batches.forEach(b => { %>
+                <tr>
+                  <td class="tiny"><%= fmtDateTime(b.at) %></td>
+                  <td class="tiny" dir="ltr"><%= b.filename || '—' %></td>
+                  <td class="mono"><%= b.created %> / <%= b.total %></td>
+                  <td class="tiny"><%= b.actor || '—' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </section>
+    </aside>
+  </div>
+<% } %>
+
+<%- include('partials/bottom') %>

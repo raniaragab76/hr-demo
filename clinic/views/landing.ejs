@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: #0f766e; }</style>
+</head>
+<body class="landing">
+  <header class="landing-head">
+    <div class="brand">
+      <div class="brand-mark">ع</div>
+      <div class="brand-text">
+        <strong><%= t('app.product') %></strong>
+        <span><%= t('app.tagline') %></span>
+      </div>
+    </div>
+    <a class="lang-toggle" href="/lang?to=<%= lang === 'ar' ? 'en' : 'ar' %>&back=/"><%= t('landing.lang') %></a>
+  </header>
+  <main class="landing-main">
+    <h1><%= t('landing.title') %></h1>
+    <p class="lead"><%= t('landing.sub') %></p>
+    <h2 class="section-title"><%= t('landing.demo') %></h2>
+    <div class="tenant-grid">
+      <% tenants.forEach(x => { %>
+        <a class="tenant-card" href="<%= useSubdomains ? 'http://' + x.slug + '.' + baseHost : origin %>/login?tenant=<%= x.slug %>" style="--brand: <%= (x.settings && x.settings.color) || '#0f766e' %>">
+          <div class="tenant-mark"><%= x.name_ar.trim().charAt(0) %></div>
+          <div>
+            <strong><%= x.name_ar %></strong>
+            <span><%= x.name_en %></span>
+            <small dir="ltr"><%= useSubdomains ? x.slug + '.' + baseHost : x.slug %></small>
+          </div>
+          <span class="tenant-go"><%= t('landing.enter') %> ←</span>
+        </a>
+      <% }) %>
+    </div>
+  </main>
+</body>
+</html>

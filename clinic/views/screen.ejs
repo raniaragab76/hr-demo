@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="15">
+  <title><%= clinicName %> · <%= t('screen.title') %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="screen-body">
+  <header class="screen-head">
+    <div class="screen-brand">
+      <div class="brand-mark lg"><%= clinicName.trim().charAt(0) %></div>
+      <div>
+        <strong><%= clinicName %></strong>
+        <span><%= fmtDate(new Date().toISOString().slice(0, 10)) %></span>
+      </div>
+    </div>
+    <div class="screen-clock mono" id="clock"></div>
+  </header>
+
+  <% if (!groups.length) { %>
+    <div class="screen-empty"><%= t('screen.nobody') %></div>
+  <% } else { %>
+    <div class="screen-grid">
+      <% groups.forEach(g => { %>
+        <section class="screen-card">
+          <header>
+            <strong><%= g.doctor %></strong>
+            <span><%= g.specialty || '' %></span>
+          </header>
+          <div class="now-serving">
+            <span class="label"><%= t('screen.now') %></span>
+            <% if (g.now) { %>
+              <div class="big-no"><%= g.now.queue_no %></div>
+              <div class="now-name"><%= g.now.patient_name %></div>
+            <% } else { %>
+              <div class="big-no dim">—</div>
+              <div class="now-name dim"><%= t('screen.no_case') %></div>
+            <% } %>
+          </div>
+          <div class="next-list">
+            <span class="label"><%= t('screen.waiting') %></span>
+            <% if (!g.next.length) { %>
+              <p class="dim small"><%= t('screen.nobody') %></p>
+            <% } else { %>
+              <ul>
+                <% g.next.slice(0, 5).forEach(n => { %>
+                  <li><span class="pill-no"><%= n.queue_no %></span><%= n.patient_name %></li>
+                <% }) %>
+              </ul>
+            <% } %>
+          </div>
+        </section>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <footer class="screen-foot"><%= t('screen.next') %> · <%= t('app.product') %></footer>
+  <script>
+    function tick() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      const el = document.getElementById('clock');
+      if (el) el.textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+    tick(); setInterval(tick, 10000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="<%= typeof lang !== 'undefined' && lang ? lang : 'ar' %>" dir="<%= typeof dir !== 'undefined' && dir ? dir : 'rtl' %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : 'خطأ' %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= typeof brand !== 'undefined' && brand ? brand : '#0f766e' %>; }</style>
+</head>
+<body class="plain">
+  <div class="plain-card">
+    <h1><%= typeof title !== 'undefined' ? title : 'خطأ' %></h1>
+    <p><%= typeof message !== 'undefined' ? message : '' %></p>
+    <a class="btn" href="/dashboard">رجوع</a>
+  </div>
+</body>
+</html>

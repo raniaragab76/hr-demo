@@ -1,0 +1,72 @@
+<%- include('partials/top', { subtitle: t('settings.sub') }) %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head"><h2><%= t('settings.title') %></h2></header>
+    <form method="post" action="/settings" class="mini-grid">
+      <label class="span-2"><span><%= t('settings.name_ar') %></span>
+        <input class="input" name="name_ar" value="<%= tenant.name_ar %>" required></label>
+      <label class="span-2"><span><%= t('settings.name_en') %></span>
+        <input class="input" name="name_en" value="<%= tenant.name_en %>" dir="ltr" required></label>
+      <label><span><%= t('settings.color') %></span>
+        <input class="input" type="color" name="color" value="<%= (tenant.settings && tenant.settings.color) || '#0f766e' %>"></label>
+      <label><span><%= t('settings.phone') %></span>
+        <input class="input" name="phone" value="<%= (tenant.settings && tenant.settings.phone) || '' %>" dir="ltr"></label>
+      <label class="span-2"><span><%= t('settings.address') %></span>
+        <input class="input" name="address" value="<%= (tenant.settings && tenant.settings.address) || '' %>"></label>
+      <label class="span-2"><span><%= t('app.tagline') %></span>
+        <input class="input" name="slogan_ar" value="<%= (tenant.settings && tenant.settings.slogan_ar) || '' %>"></label>
+      <button class="btn span-2" type="submit"><%= t('common.save') %></button>
+    </form>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('settings.logo') %></h2></header>
+      <div class="logo-row">
+        <div class="brand-mark lg logo-preview" style="background: <%= (tenant.settings && tenant.settings.color) || '#0f766e' %>">
+          <% if (tenant.settings && tenant.settings.logoExt) { %>
+            <img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt="">
+          <% } else { %><%= clinicName.trim().charAt(0) %><% } %>
+        </div>
+        <div>
+          <p class="muted tiny"><%= t('settings.logo_hint') %></p>
+          <% if (tenant.settings && tenant.settings.logoExt) { %>
+            <form method="post" action="/settings/logo/remove">
+              <button class="btn ghost sm" type="submit"><%= t('settings.logo_remove') %></button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+      <form method="post" action="/settings/logo" enctype="multipart/form-data" class="mini-grid">
+        <label class="span-2"><span><%= t('settings.logo_file') %></span>
+          <input class="input" type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" required>
+        </label>
+        <button class="btn span-2" type="submit"><%= t('settings.logo_upload') %></button>
+      </form>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('settings.tenancy') %></h2></header>
+      <p class="muted tiny"><%= t('settings.tenancy_note') %></p>
+      <dl class="kv">
+        <dt>slug</dt><dd class="mono"><%= tenant.slug %></dd>
+        <dt>tenant_id</dt><dd class="mono tiny"><%= tenant.id %></dd>
+        <dt><%= t('patients.count') %></dt><dd class="mono"><%= counts.patients %></dd>
+        <dt><%= t('appt.title') %></dt><dd class="mono"><%= counts.appointments %></dd>
+        <dt><%= t('patients.visits') %></dt><dd class="mono"><%= counts.visits %></dd>
+        <dt><%= t('staff.title') %></dt><dd class="mono"><%= counts.users %></dd>
+      </dl>
+    </section>
+    <section class="card">
+      <header class="card-head"><h2><%= t('settings.branch') %></h2></header>
+      <ul class="branch-list">
+        <% branches.forEach(b => { %>
+          <li><strong><%= b.name_ar %></strong><span class="muted tiny"><%= b.address_ar || '' %></span></li>
+        <% }) %>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

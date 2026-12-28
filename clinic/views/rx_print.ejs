@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title><%= t('rx.title') %> · <%= rx.patient_name %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="rx-sheet">
+  <div class="rx-page">
+    <header class="rx-head">
+      <div class="rx-clinic">
+        <div class="rx-logo"><% if (tenant && tenant.settings && tenant.settings.logoExt) { %><img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt=""><% } else { %><%= clinicName.trim().charAt(0) %><% } %></div>
+        <div>
+          <h1><%= clinicName %></h1>
+          <p><%= tenant.name_en %></p>
+          <p class="tiny"><%= (tenant.settings && tenant.settings.address) || (branch && branch.address_ar) || '' %></p>
+          <p class="tiny" dir="ltr"><%= (tenant.settings && tenant.settings.phone) || (branch && branch.phone) || '' %></p>
+        </div>
+      </div>
+      <div class="rx-doctor">
+        <strong><%= rx.doctor_name || '' %></strong>
+        <span><%= rx.specialty_ar || '' %></span>
+        <span class="tiny"><%= fmtDate(rx.issued_at) %></span>
+      </div>
+    </header>
+
+    <section class="rx-patient">
+      <div><span><%= t('rx.patient_line') %></span><strong><%= rx.patient_name %></strong></div>
+      <div><span><%= t('patients.code') %></span><strong class="mono"><%= rx.patient_code %></strong></div>
+      <div><span><%= t('patients.age') %></span><strong><%= rx.birth_date ? ageFrom(rx.birth_date) + ' ' + t('patients.years') : '—' %></strong></div>
+      <div><span><%= t('common.date') %></span><strong><%= fmtDate(rx.issued_at) %></strong></div>
+    </section>
+
+    <% if (rx.diagnosis) { %>
+      <p class="rx-dx"><strong><%= t('visit.diagnosis') %>:</strong> <%= rx.diagnosis %></p>
+    <% } %>
+
+    <div class="rx-symbol">R</div>
+
+    <table class="rx-items">
+      <thead>
+        <tr><th>#</th><th><%= t('rx.drug') %></th><th><%= t('rx.dose') %></th><th><%= t('rx.frequency') %></th><th><%= t('rx.duration') %></th></tr>
+      </thead>
+      <tbody>
+        <% items.forEach((i, n) => { %>
+          <tr>
+            <td class="mono"><%= n + 1 %></td>
+            <td><strong><%= i.drug_name %></strong><% if (i.notes) { %><em class="tiny"> <%= i.notes %></em><% } %></td>
+            <td><%= i.dose || '' %></td>
+            <td><%= i.frequency || '' %></td>
+            <td><%= i.duration || '' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <% if (rx.notes) { %><p class="rx-notes"><%= rx.notes %></p><% } %>
+
+    <footer class="rx-foot">
+      <div class="rx-sign">
+        <span><%= t('rx.signature') %></span>
+        <div class="rx-line"></div>
+        <strong><%= rx.doctor_name || '' %></strong>
+      </div>
+      <div class="rx-stamp">
+        <span><%= t('rx.stamp') %></span>
+      </div>
+    </footer>
+  </div>
+  <div class="rx-actions no-print">
+    <button class="btn" onclick="window.print()"><%= t('common.print') %></button>
+    <a class="btn ghost" href="/visits/<%= rx.visit_id %>"><%= t('common.back') %></a>
+  </div>
+</body>
+</html>

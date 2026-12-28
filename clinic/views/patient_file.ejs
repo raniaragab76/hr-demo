@@ -1,0 +1,194 @@
+<%- include('partials/top', { subtitle: t('patients.file') + ' · ' + patient.code }) %>
+
+<section class="card patient-head">
+  <div class="patient-identity">
+    <div class="avatar xl"><%= patient.full_name.trim().charAt(0) %></div>
+    <div>
+      <h2><%= patient.full_name %></h2>
+      <p class="muted">
+        <span class="mono"><%= patient.code %></span>
+        <% if (patient.gender) { %> · <%= t('patients.' + patient.gender) %><% } %>
+        <% if (patient.birth_date) { %> · <%= ageFrom(patient.birth_date) %> <%= t('patients.years') %><% } %>
+        <% if (patient.blood_type) { %> · <%= t('patients.blood_type') %> <strong><%= patient.blood_type %></strong><% } %>
+      </p>
+      <p class="muted tiny">
+        <span dir="ltr" class="mono"><%= patient.phone || '—' %></span>
+        <% if (patient.address) { %> · <%= patient.address %><% } %>
+        <% if (patient.branch_name) { %> · <%= patient.branch_name %><% } %>
+      </p>
+    </div>
+  </div>
+  <% if (can('visits.create')) { %>
+    <form method="post" action="/patients/<%= patient.id %>/visits" class="visit-start">
+      <select class="input" name="doctor_id">
+        <% doctors.forEach(d => { %><option value="<%= d.id %>"><%= d.full_name_ar %></option><% }) %>
+      </select>
+      <button class="btn" type="submit"><%= t('patients.new_visit') %></button>
+    </form>
+  <% } %>
+</section>
+
+<% if (allergies.length) { %>
+  <div class="alert-band">
+    <strong><%= t('patients.allergies') %>:</strong>
+    <% allergies.forEach(a => { %><span class="allergy-chip s-<%= a.severity %>"><%= a.substance %><em><%= t('allergy.' + a.severity) %></em></span><% }) %>
+  </div>
+<% } %>
+
+<div class="grid-2 patient-grid">
+  <div class="main-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('patients.visits') %></h2></header>
+      <% if (!visits.length) { %>
+        <p class="empty"><%= t('patients.no_visits') %></p>
+      <% } else { %>
+        <ul class="timeline">
+          <% visits.forEach(v => { %>
+            <li>
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-head">
+                  <a class="link" href="/visits/<%= v.id %>"><%= v.diagnosis || v.complaint || t('visit.title') %></a>
+                  <span class="muted tiny"><%= fmtDateTime(v.visit_date) %></span>
+                </div>
+                <p class="muted tiny">
+                  <%= v.doctor_name || '—' %>
+                  <% if (v.code) { %> · <span class="mono"><%= v.code %></span><% } %>
+                  <% if (v.rx_count) { %> · <%= t('rx.title') %> (<%= v.rx_count %>)<% } %>
+                </p>
+                <% if (v.complaint) { %><p class="tiny"><strong><%= t('visit.complaint') %>:</strong> <%= v.complaint %></p><% } %>
+              </div>
+              <a class="btn ghost xs" href="/visits/<%= v.id %>"><%= t('common.open') %></a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('patients.prescriptions') %></h2></header>
+      <% if (!prescriptions.length) { %>
+        <p class="empty"><%= t('patients.no_prescriptions') %></p>
+      <% } else { %>
+        <table class="table">
+          <thead><tr><th><%= t('common.date') %></th><th><%= t('common.doctor') %></th><th><%= t('rx.drug') %></th><th></th></tr></thead>
+          <tbody>
+            <% prescriptions.forEach(pr => { %>
+              <tr>
+                <td><%= fmtDate(pr.issued_at) %></td>
+                <td><%= pr.doctor_name || '—' %></td>
+                <td class="mono"><%= pr.items %></td>
+                <td class="end"><a class="btn ghost xs" href="/prescriptions/<%= pr.id %>/print"><%= t('common.print') %></a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('patients.vitals') %></h2></header>
+      <% if (!vitals.length) { %>
+        <p class="empty"><%= t('patients.no_vitals') %></p>
+      <% } else { %>
+        <table class="table compact">
+          <thead><tr><th><%= t('vitals.when') %></th><th><%= t('vitals.bp') %></th><th><%= t('vitals.pulse') %></th><th><%= t('vitals.temp') %></th><th><%= t('vitals.spo2') %></th></tr></thead>
+          <tbody>
+            <% vitals.forEach(v => { %>
+              <tr>
+                <td class="tiny"><%= fmtDateTime(v.measured_at) %></td>
+                <td class="mono"><%= v.bp_sys && v.bp_dia ? v.bp_sys + '/' + v.bp_dia : '—' %></td>
+                <td class="mono"><%= v.pulse || '—' %></td>
+                <td class="mono"><%= v.temp_c || '—' %></td>
+                <td class="mono"><%= v.spo2 || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+      <% if (can('vitals.write')) { %>
+        <details class="inline-form">
+          <summary class="btn ghost sm"><%= t('patients.add_vital') %></summary>
+          <form method="post" action="/patients/<%= patient.id %>/vitals" class="mini-grid">
+            <label><span><%= t('vitals.bp') %></span><input class="input" name="bp_sys" placeholder="120" inputmode="numeric"></label>
+            <label><span>/</span><input class="input" name="bp_dia" placeholder="80" inputmode="numeric"></label>
+            <label><span><%= t('vitals.pulse') %></span><input class="input" name="pulse" placeholder="76" inputmode="numeric"></label>
+            <label><span><%= t('vitals.temp') %></span><input class="input" name="temp_c" placeholder="37.0" inputmode="decimal"></label>
+            <label><span><%= t('vitals.spo2') %></span><input class="input" name="spo2" placeholder="98" inputmode="numeric"></label>
+            <label><span><%= t('vitals.weight') %></span><input class="input" name="weight_kg" placeholder="70" inputmode="decimal"></label>
+            <label><span><%= t('vitals.height') %></span><input class="input" name="height_cm" placeholder="170" inputmode="decimal"></label>
+            <label><span><%= t('vitals.glucose') %></span><input class="input" name="glucose" placeholder="95" inputmode="numeric"></label>
+            <button class="btn sm span-2" type="submit"><%= t('common.save') %></button>
+          </form>
+        </details>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('patients.allergies') %></h2></header>
+      <% if (!allergies.length) { %>
+        <p class="empty"><%= t('patients.no_allergies') %></p>
+      <% } else { %>
+        <ul class="allergy-list">
+          <% allergies.forEach(a => { %>
+            <li><strong><%= a.substance %></strong><span class="badge sev-<%= a.severity %>"><%= t('allergy.' + a.severity) %></span><span class="muted tiny"><%= a.reaction || '' %></span></li>
+          <% }) %>
+        </ul>
+      <% } %>
+      <% if (can('allergies.write')) { %>
+        <details class="inline-form">
+          <summary class="btn ghost sm"><%= t('patients.add_allergy') %></summary>
+          <form method="post" action="/patients/<%= patient.id %>/allergies" class="mini-grid">
+            <label class="span-2"><span><%= t('allergy.substance') %></span><input class="input" name="substance" required></label>
+            <label><span><%= t('allergy.severity') %></span>
+              <select class="input" name="severity">
+                <option value="mild"><%= t('allergy.mild') %></option>
+                <option value="moderate" selected><%= t('allergy.moderate') %></option>
+                <option value="severe"><%= t('allergy.severe') %></option>
+              </select>
+            </label>
+            <label><span><%= t('allergy.reaction') %></span><input class="input" name="reaction"></label>
+            <button class="btn sm span-2" type="submit"><%= t('common.add') %></button>
+          </form>
+        </details>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('patients.attachments') %></h2></header>
+      <% if (!attachments.length) { %>
+        <p class="empty"><%= t('patients.no_attachments') %></p>
+      <% } else { %>
+        <ul class="attach-list">
+          <% attachments.forEach(f => { %>
+            <li>
+              <span class="badge kind-<%= f.kind %>"><%= t('attach.' + f.kind) %></span>
+              <a class="link grow" href="/attachments/<%= f.id %>/file" target="_blank"><%= f.filename %></a>
+              <span class="muted tiny"><%= fmtBytes(f.byte_size) %> · <%= fmtDate(f.created_at) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+      <% if (can('attachments.write')) { %>
+        <details class="inline-form">
+          <summary class="btn ghost sm"><%= t('patients.add_attachment') %></summary>
+          <form method="post" action="/patients/<%= patient.id %>/attachments" enctype="multipart/form-data" class="mini-grid">
+            <label><span><%= t('attach.kind') %></span>
+              <select class="input" name="kind">
+                <option value="lab"><%= t('attach.lab') %></option>
+                <option value="imaging"><%= t('attach.imaging') %></option>
+                <option value="other"><%= t('attach.other') %></option>
+              </select>
+            </label>
+            <label class="span-2"><span><%= t('attach.choose') %></span><input class="input" type="file" name="file" accept="application/pdf,image/*" required></label>
+            <button class="btn sm span-2" type="submit"><%= t('common.add') %></button>
+          </form>
+        </details>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

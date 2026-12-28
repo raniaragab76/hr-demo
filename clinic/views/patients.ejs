@@ -1,0 +1,49 @@
+<%- include('partials/top', { subtitle: total + ' ' + t('patients.count') }) %>
+
+<section class="toolbar">
+  <form method="get" action="/patients" class="inline grow">
+    <input class="input" type="search" name="q" value="<%= q %>" placeholder="<%= t('patients.search_ph') %>">
+    <button class="btn ghost" type="submit"><%= t('common.search') %></button>
+  </form>
+  <% if (canExport) { %>
+    <a class="btn ghost" href="/patients/export.csv?q=<%= encodeURIComponent(q || "") %>"><%= t("common.export") %></a>
+  <% } %>
+  <% if (can('patients.create')) { %>
+    <a class="btn" href="/patients/new"><%= t('patients.new') %></a>
+  <% } %>
+</section>
+
+<section class="card">
+  <% if (!rows.length) { %>
+    <p class="empty"><%= q ? t('patients.search_none') : t('patients.no_visits') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('patients.code') %></th>
+          <th><%= t('common.name') %></th>
+          <th><%= t('common.phone') %></th>
+          <th><%= t('patients.gender') %> / <%= t('patients.age') %></th>
+          <th><%= t('patients.visits') %></th>
+          <th><%= t('vitals.when') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(p => { %>
+          <tr>
+            <td class="mono"><%= p.code %></td>
+            <td><a class="link" href="/patients/<%= p.id %>"><%= p.full_name %></a></td>
+            <td class="mono"><%= p.phone || '—' %></td>
+            <td><%= p.gender ? t('patients.' + p.gender) : '—' %><% if (p.birth_date) { %> · <%= ageFrom(p.birth_date) %> <%= t('patients.years') %><% } %></td>
+            <td class="mono"><%= p.visit_count %></td>
+            <td class="muted"><%= p.last_visit ? fmtDate(p.last_visit) : '—' %></td>
+            <td class="end"><a class="btn ghost xs" href="/patients/<%= p.id %>"><%= t('common.open') %></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/bottom') %>

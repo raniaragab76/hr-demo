@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title><%= title %> · <%= clinicName %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="rx-sheet">
+  <div class="rx-page">
+    <header class="rx-head">
+      <div class="rx-clinic">
+        <div class="rx-logo"><% if (tenant && tenant.settings && tenant.settings.logoExt) { %><img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt=""><% } else { %><%= clinicName.trim().charAt(0) %><% } %></div>
+        <div>
+          <h1><%= clinicName %></h1>
+          <p><%= tenant.name_en %></p>
+          <p class="tiny"><%= (tenant.settings && tenant.settings.address) || (branch && branch.address_ar) || '' %></p>
+          <p class="tiny" dir="ltr"><%= (tenant.settings && tenant.settings.phone) || (branch && branch.phone) || '' %></p>
+        </div>
+      </div>
+      <div class="rx-doctor">
+        <strong><%= t('cash.print') %></strong>
+        <span class="mono"><%= fmtDate(date) %></span>
+        <span class="tiny"><%= t('cash.printed_at') %> <%= fmtDateTime(new Date()) %></span>
+      </div>
+    </header>
+
+    <table class="rx-items">
+      <thead>
+        <tr><th><%= t('money.method') %></th><th><%= t('cash.payments_n') %></th><th><%= t('money.total') %></th></tr>
+      </thead>
+      <tbody>
+        <% ['cash','card','wallet','transfer'].forEach(m => {
+             const row = byMethod.find(x => x.method === m); %>
+          <tr>
+            <td><%= t('money.method.' + m) %></td>
+            <td class="mono"><%= row ? row.n : 0 %></td>
+            <td class="mono"><%= Number(row ? row.total : 0).toLocaleString('en-US') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <table class="rx-items">
+      <thead>
+        <tr><th><%= t('expenses.title') %></th><th><%= t('expenses.category') %></th><th><%= t('money.method') %></th><th><%= t('money.total') %></th></tr>
+      </thead>
+      <tbody>
+        <% if (!expenses.length) { %>
+          <tr><td colspan="4" class="tiny muted"><%= t('cash.no_expenses') %></td></tr>
+        <% } %>
+        <% expenses.forEach(e => { %>
+          <tr>
+            <td><%= e.description || '—' %></td>
+            <td class="tiny"><%= t('expenses.cat.' + e.category) %></td>
+            <td class="tiny"><%= t('money.method.' + e.method) %></td>
+            <td class="mono"><%= Number(e.amount).toLocaleString('en-US') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="totals-box" style="margin-inline-start:auto;max-width:420px">
+      <div><span><%= t('cash.cash_in') %></span><strong class="mono"><%= totals.cash.toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('cash.expenses') %></span><strong class="mono"><%= totals.expensesCash.toLocaleString('en-US') %></strong></div>
+      <div class="grand"><span><%= t('cash.expected') %></span><strong class="mono"><%= expected.toLocaleString('en-US') %></strong></div>
+      <% if (close) { %>
+        <div><span><%= t('cash.counted') %></span><strong class="mono"><%= Number(close.counted_cash).toLocaleString('en-US') %></strong></div>
+        <div><span><%= t('cash.difference') %></span><strong class="mono"><%= Number(close.difference).toLocaleString('en-US') %></strong></div>
+      <% } %>
+      <div><span><%= t('cash.card_wallet_total') %></span><strong class="mono"><%= (totals.card + totals.wallet + totals.transfer).toLocaleString('en-US') %></strong></div>
+    </div>
+
+    <% if (close && close.note) { %>
+      <p class="rx-notes"><strong><%= t('cash.note') %>:</strong> <%= close.note %></p>
+    <% } %>
+    <p class="rx-notes tiny">
+      <%= t('cash.closed_by') %>: <%= close ? (close.closed_by_name || '—') : t('cash.not_closed') %>
+    </p>
+
+    <footer class="rx-foot">
+      <div class="rx-sign">
+        <span><%= t('cash.sign_accountant') %></span>
+        <div class="rx-line"></div>
+        <strong><%= close && close.closed_by_name ? close.closed_by_name : '' %></strong>
+      </div>
+      <div class="rx-sign">
+        <span><%= t('cash.sign_manager') %></span>
+        <div class="rx-line"></div>
+        <strong><%= clinicName %></strong>
+      </div>
+    </footer>
+  </div>
+  <div class="rx-actions no-print">
+    <button class="btn" onclick="window.print()"><%= t('common.print') %></button>
+    <a class="btn ghost" href="/cash?date=<%= date %>"><%= t('common.back') %></a>
+  </div>
+</body>
+</html>

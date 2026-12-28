@@ -1,0 +1,89 @@
+<%- include('partials/top', { subtitle: fmtDate(today) + ' · ' + weekdays[new Date(today + 'T00:00:00').getDay()] }) %>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon"><%- include('partials/icon', { name: 'calendar' }) %></div>
+    <div><span><%= t('dash.appts') %></span><strong><%= stats.total %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon amber"><%- include('partials/icon', { name: 'queue' }) %></div>
+    <div><span><%= t('dash.waiting') %></span><strong><%= stats.arrived %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon violet"><%- include('partials/icon', { name: 'clock' }) %></div>
+    <div><span><%= t('dash.now_serving') %></span><strong><%= stats.in_room %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon green"><%- include('partials/icon', { name: 'patients' }) %></div>
+    <div><span><%= t('dash.done') %></span><strong><%= stats.done %></strong></div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('dash.today_list') %></h2>
+      <a class="btn ghost sm" href="/appointments"><%= t('appt.title') %></a>
+    </header>
+    <% if (!list.length) { %>
+      <p class="empty"><%= t('dash.no_appts') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('common.time') %></th>
+            <th><%= t('common.patient') %></th>
+            <th><%= t('common.doctor') %></th>
+            <th><%= t('appt.queue_no') %></th>
+            <th><%= t('common.status') %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% list.forEach(a => { %>
+            <tr>
+              <td class="mono"><%= hhmm(a.start_time) %></td>
+              <td>
+                <a class="link" href="/patients/<%= a.patient_id %>"><%= a.patient_name %></a>
+                <span class="muted tiny"><%= a.patient_code %></span>
+              </td>
+              <td><%= a.doctor_name %><span class="muted tiny"><%= a.specialty_ar || '' %></span></td>
+              <td class="mono"><%= a.queue_no || '—' %></td>
+              <td><span class="badge s-<%= a.status %>"><%= t('status.' + a.status) %></span></td>
+              <td class="end"><a class="btn ghost xs" href="/patients/<%= a.patient_id %>"><%= t('common.open') %></a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <h2><%= t('dash.quick') %></h2>
+      <div class="quick-actions">
+        <a class="quick" href="/appointments/new"><%- include('partials/icon', { name: 'plus' }) %><%= t('dash.new_appt') %></a>
+        <a class="quick" href="/appointments/new?walkin=1"><%- include('partials/icon', { name: 'queue' }) %><%= t('dash.new_walkin') %></a>
+        <a class="quick" href="/patients/new"><%- include('partials/icon', { name: 'patients' }) %><%= t('dash.new_patient') %></a>
+        <a class="quick" href="/queue"><%- include('partials/icon', { name: 'clock' }) %><%= t('dash.open_queue') %></a>
+      </div>
+    </section>
+    <section class="card">
+      <h2><%= t('dash.doctors_today') %></h2>
+      <ul class="doctor-list">
+        <% doctors.forEach(d => { %>
+          <li>
+            <div class="avatar sm"><%= d.full_name_ar.trim().charAt(0) %></div>
+            <div>
+              <strong><%= d.full_name_ar %></strong>
+              <span><%= d.specialty_ar || '' %></span>
+            </div>
+            <small class="mono"><%= d.from_time ? hhmm(d.from_time) + '–' + hhmm(d.to_time) : t('schedule.none') %></small>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

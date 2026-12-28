@@ -1,0 +1,106 @@
+<%- include('partials/top', { subtitle: t('rep.sub') + ' · ' + fmtDate(from) + ' → ' + fmtDate(to) }) %>
+
+<section class="toolbar">
+  <div class="date-nav">
+    <a class="btn ghost sm <%= days === 7 ? 'on' : '' %>" href="/reports?days=7"><%= t('rep.last7') %></a>
+    <a class="btn ghost sm <%= days === 30 ? 'on' : '' %>" href="/reports?days=30"><%= t('rep.month') %></a>
+  </div>
+  <div class="toolbar-actions"><span class="hint mono"><%= from %> → <%= to %></span> <a class="btn ghost sm" href="/reports/export.csv?days=<%= days %>"><%= t("common.export") %></a> <a class="btn ghost sm" href="/reports/export-doctors.csv?days=<%= days %>"><%= t("rep.export_doctors") %></a></div>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon green"><%- include('partials/icon', { name: 'clock' }) %></div>
+    <div><span><%= t('rep.collected') %></span><strong><%= Number(kpi.collected).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon amber"><%- include('partials/icon', { name: 'audit' }) %></div>
+    <div><span><%= t('money.outstanding') %></span><strong><%= Number(kpi.outstanding).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><%- include('partials/icon', { name: 'calendar' }) %></div>
+    <div><span><%= t('rep.appts') %></span><strong><%= kpi.appts %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon violet"><%- include('partials/icon', { name: 'patients' }) %></div>
+    <div><span><%= t('rep.new_patients') %></span><strong><%= kpi.new_patients %></strong></div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('rep.by_doctor') %></h2>
+      <span class="muted tiny"><%= t('rep.collected') %> / <%= t('rep.share') %></span>
+    </header>
+    <% if (!byDoctor.length) { %>
+      <p class="empty"><%= t('rep.empty') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th><%= t('rep.day') %></th><th><%= t('common.doctor') %></th><th><%= t('rep.collected') %></th><th><%= t('rep.share') %></th></tr></thead>
+        <tbody>
+          <% byDoctor.forEach(d => { %>
+            <tr>
+              <td class="tiny"><%= fmtDate(d.day) %></td>
+              <td><%= d.doctor_name %><span class="muted tiny"><%= d.share_pct %>%</span></td>
+              <td class="mono"><%= Number(d.collected).toLocaleString('en-US', { maximumFractionDigits: 0 }) %></td>
+              <td class="mono"><%= Number(d.share).toLocaleString('en-US', { maximumFractionDigits: 0 }) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= days > 10 ? t('rep.last30') : t('rep.last7') %></h2></header>
+      <div class="bars <%= bars.length > 10 ? 'dense' : '' %>">
+        <% bars.forEach((b, i) => { %>
+          <div class="bar-col" title="<%= b.day %>: <%= b.collected %>">
+            <div class="bar" style="height: <%= Math.max(b.pct, 3) %>%"></div>
+            <% if (bars.length <= 10 || i % 5 === 0) { %><span class="bar-label"><%= String(b.day).slice(8, 10) %></span><% } %>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('rep.methods') %></h2></header>
+      <% if (!methods.length) { %>
+        <p class="empty"><%= t('rep.empty') %></p>
+      <% } else { %>
+        <ul class="method-list">
+          <% methods.forEach(m => { %>
+            <li><span class="badge method-<%= m.method %>"><%= t('money.method.' + m.method) %></span>
+              <strong class="mono"><%= Number(m.amount).toLocaleString('en-US') %></strong></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<section class="card">
+  <header class="card-head">
+    <h2><%= t('rep.patients') %> · <%= t('rep.noshows') %></h2>
+    <span class="muted tiny"><%= t('rep.noshow_rate') %>: <%= kpi.appts ? Math.round((kpi.noshows / kpi.appts) * 100) : 0 %>%</span>
+  </header>
+  <table class="table">
+    <thead><tr><th><%= t('rep.day') %></th><th><%= t('rep.appts') %></th><th><%= t('rep.noshows') %></th><th><%= t('rep.visits') %></th><th><%= t('rep.new_patients') %></th><th><%= t('rep.collected') %></th></tr></thead>
+    <tbody>
+      <% daily.forEach(d => { %>
+        <tr>
+          <td class="tiny"><%= fmtDate(d.day) %></td>
+          <td class="mono"><%= d.appts %></td>
+          <td class="mono <%= d.noshows ? 'due' : '' %>"><%= d.noshows %></td>
+          <td class="mono"><%= d.visits %></td>
+          <td class="mono"><%= d.new_patients %></td>
+          <td class="mono"><%= Number(d.collected).toLocaleString('en-US') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('partials/bottom') %>

@@ -1,0 +1,64 @@
+<%- include('partials/top', { subtitle: t('cash.sub') }) %>
+
+<section class="toolbar">
+  <form method="get" action="/cash" class="inline">
+    <input class="input" type="date" name="date" value="<%= date %>" onchange="this.form.submit()">
+    <a class="btn ghost sm" href="/cash"><%= t('common.today') %></a>
+  </form>
+  <span class="hint"><%= fmtDate(date) %></span>
+  <a class="btn ghost sm" href="/cash/print?date=<%= date %>" target="_blank"><%= t('cash.print') %></a>
+</section>
+
+<% if (existing) { %>
+  <div class="flash ok"><%= t('cash.already') %></div>
+<% } %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head"><h2><%= t('cash.title') %></h2></header>
+    <div class="cash-grid">
+      <div class="cash-row"><span><%= t('cash.cash_in') %></span><strong class="mono"><%= totals.cash.toLocaleString('en-US') %></strong></div>
+      <div class="cash-row"><span><%= t('cash.card_in') %></span><strong class="mono"><%= totals.card.toLocaleString('en-US') %></strong></div>
+      <div class="cash-row"><span><%= t('cash.wallet_in') %></span><strong class="mono"><%= totals.wallet.toLocaleString('en-US') %></strong></div>
+      <div class="cash-row"><span><%= t('cash.transfer_in') %></span><strong class="mono"><%= totals.transfer.toLocaleString('en-US') %></strong></div>
+      <div class="cash-row <%= Number(totals.expensesCash) > 0 ? 'neg' : '' %>"><span><%= t('cash.expenses') %></span><strong class="mono"><%= Number(totals.expensesCash) > 0 ? '− ' : '' %><%= Number(totals.expensesCash).toLocaleString('en-US') %></strong></div>
+      <div class="cash-row grand"><span><%= t('cash.expected') %></span><strong class="mono"><%= expected.toLocaleString('en-US') %></strong></div>
+    </div>
+    <% if (can('cash.close')) { %>
+      <form method="post" action="/cash" class="mini-grid">
+        <input type="hidden" name="close_date" value="<%= date %>">
+        <label><span><%= t('cash.counted') %></span>
+          <input class="input mono" name="counted_cash" value="<%= existing ? Number(existing.counted_cash) : expected %>" inputmode="decimal" required></label>
+        <label><span><%= t('cash.diff') %></span>
+          <input class="input mono" value="<%= existing ? Number(existing.difference) : 0 %>" disabled></label>
+        <label class="span-2"><span><%= t('common.notes') %></span><input class="input" name="note" value="<%= existing && existing.note ? existing.note : '' %>"></label>
+        <button class="btn span-2" type="submit"><%= t('cash.save') %></button>
+      </form>
+    <% } %>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('cash.history') %></h2></header>
+      <% if (!history.length) { %>
+        <p class="empty"><%= t('common.none') %></p>
+      <% } else { %>
+        <table class="table compact">
+          <thead><tr><th><%= t('common.date') %></th><th><%= t('cash.expected') %></th><th><%= t('cash.counted') %></th><th><%= t('cash.diff') %></th></tr></thead>
+          <tbody>
+            <% history.forEach(c => { %>
+              <tr>
+                <td class="tiny"><a class="link" href="/cash?date=<%= String(c.close_date).slice(0,10) %>"><%= fmtDate(c.close_date) %></a></td>
+                <td class="mono"><%= Number(c.expected_cash).toLocaleString('en-US') %></td>
+                <td class="mono"><%= Number(c.counted_cash).toLocaleString('en-US') %></td>
+                <td class="mono <%= Number(c.difference) !== 0 ? 'due' : '' %>"><%= Number(c.difference).toLocaleString('en-US') %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

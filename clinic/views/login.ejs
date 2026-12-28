@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= t('auth.title') %> · <%= clinicName %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="auth">
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div class="hero-top">
+        <div class="brand-mark lg"><%= clinicName.trim().charAt(0) %></div>
+        <div>
+          <strong class="hero-name"><%= clinicName %></strong>
+          <span class="hero-tag"><%= tenant.settings && tenant.settings.slogan_ar ? tenant.settings.slogan_ar : t('app.tagline') %></span>
+        </div>
+      </div>
+      <div class="hero-body">
+        <h2><%= t('app.product') %></h2>
+        <p><%= t('app.tagline') %></p>
+        <ul class="hero-points">
+          <li><%= t('nav.appointments') %> · <%= t('nav.queue') %> · <%= t('nav.screen') %></li>
+          <li><%= t('patients.file') %> · <%= t('rx.title') %></li>
+          <li><%= t('schedule.title') %> · <%= t('staff.title') %></li>
+        </ul>
+      </div>
+      <div class="hero-foot"><%= tenant.name_en %></div>
+    </section>
+    <section class="auth-form">
+      <div class="auth-card">
+        <h1><%= t('auth.title') %></h1>
+        <p class="sub"><%= t('auth.subtitle') %></p>
+        <% if (error) { %><div class="flash bad"><%= t('auth.invalid') %></div><% } %>
+        <form method="post" action="/login">
+          <label class="field">
+            <span><%= t('auth.email') %></span>
+            <input class="input" type="email" name="email" required autocomplete="username" dir="ltr" placeholder="name@clinic.eg">
+          </label>
+          <label class="field">
+            <span><%= t('auth.password') %></span>
+            <input class="input" type="password" name="password" required autocomplete="current-password" dir="ltr">
+          </label>
+          <button class="btn block" type="submit"><%= t('auth.signin') %></button>
+        </form>
+        <% if (demo && demo.length) { %>
+          <div class="demo">
+            <span class="demo-title"><%= t('auth.demo_accounts') %></span>
+            <% demo.forEach(d => { %>
+              <div class="demo-row"><code dir="ltr"><%= d.email %></code><span><%= t('staff.' + d.role) %></span></div>
+            <% }) %>
+            <span class="demo-hint">Passw0rd!</span>
+          </div>
+        <% } %>
+        <a class="lang-toggle" href="/lang?to=<%= lang === 'ar' ? 'en' : 'ar' %>&back=/login"><%= t('landing.lang') %></a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

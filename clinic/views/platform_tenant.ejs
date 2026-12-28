@@ -1,0 +1,96 @@
+<%- include('partials/top', { subtitle: tenant.name_en || '' }) %>
+
+<% if (flash) { %><div class="flash ok"><%= t('plat.created') %></div><% } %>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon green"><%- include('partials/icon', { name: 'staff' }) %></div>
+    <div><span><%= t('plat.users') %></span><strong><%= users.length %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon blue"><%- include('partials/icon', { name: 'patients' }) %></div>
+    <div><span><%= t('plat.patients') %></span><strong><%= counts.patients %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon amber"><%- include('partials/icon', { name: 'clock' }) %></div>
+    <div><span><%= t('nav.appointments') %></span><strong><%= counts.appointments %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon violet"><%- include('partials/icon', { name: 'print' }) %></div>
+    <div><span><%= t('nav.money') %></span><strong><%= counts.invoices %></strong></div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= tenant.name_ar %></h2>
+      <div class="toolbar-actions">
+        <span class="badge <%= tenant.is_active ? 's-done' : 's-no_show' %>"><%= tenant.is_active ? t('plat.active') : t('plat.inactive') %></span>
+        <a class="btn ghost sm" href="/login?tenant=<%= tenant.slug %>" target="_blank"><%= t('plat.signin') %></a>
+      </div>
+    </header>
+
+    <form method="post" action="/platform/<%= tenant.id %>" class="mini-grid">
+      <label><span><%= t('plat.name_ar') %></span><input class="input" name="name_ar" value="<%= tenant.name_ar %>"></label>
+      <label><span><%= t('plat.name_en') %></span><input class="input" name="name_en" dir="ltr" value="<%= tenant.name_en %>"></label>
+      <label><span><%= t('plat.plan') %></span>
+        <select class="input" name="plan">
+          <% ['clinic','center','trial'].forEach(p => { %>
+            <option value="<%= p %>" <%= tenant.plan === p ? 'selected' : '' %>><%= t('plat.plan.' + p) %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label><span><%= t('plat.color') %></span>
+        <input class="input" type="color" name="color" value="<%= (tenant.settings && tenant.settings.color) || '#0f766e' %>" style="height:42px">
+      </label>
+      <label><span><%= t('plat.phone') %></span><input class="input" name="phone" dir="ltr" value="<%= (tenant.settings && tenant.settings.phone) || '' %>"></label>
+      <label><span><%= t('plat.slug') %></span><input class="input mono" dir="ltr" value="<%= tenant.slug %>" disabled></label>
+      <label class="span-2"><span><%= t('plat.address') %></span><input class="input" name="address" value="<%= (tenant.settings && tenant.settings.address) || '' %>"></label>
+      <label class="span-2"><span><%= t('plat.notes') %></span><input class="input" name="notes" value="<%= tenant.notes || '' %>"></label>
+      <button class="btn span-2" type="submit"><%= t('plat.save') %></button>
+    </form>
+
+    <form method="post" action="/platform/<%= tenant.id %>/toggle" class="form-actions">
+      <button class="btn ghost sm" type="submit">
+        <%= tenant.is_active ? t('plat.deactivate') : t('plat.activate') %>
+      </button>
+    </form>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('plat.users') %></h2></header>
+      <table class="table">
+        <thead><tr><th><%= t('common.name') %></th><th><%= t('common.role') %></th><th><%= t('common.status') %></th></tr></thead>
+        <tbody>
+          <% users.forEach(u => { %>
+            <tr>
+              <td><strong><%= u.full_name_ar %></strong><span class="muted tiny" dir="ltr"><%= u.email %></span></td>
+              <td><span class="badge role-<%= u.role %>"><%= t('staff.' + u.role) %></span></td>
+              <td class="tiny"><%= u.is_active ? t('staff.active') : t('staff.inactive') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('audit.title') %></h2></header>
+      <% if (!auditRows.length) { %>
+        <p class="empty"><%= t('audit.empty') %></p>
+      <% } else { %>
+        <ul class="method-list">
+          <% auditRows.forEach(a => { %>
+            <li>
+              <span class="mono tiny"><%= a.action %></span>
+              <span class="muted tiny"><%= fmtDateTime(a.at) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

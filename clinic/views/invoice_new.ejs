@@ -1,0 +1,78 @@
+<%- include('partials/top', { subtitle: t('money.new') }) %>
+
+<form method="post" action="/invoices" class="card form-card" id="invForm">
+  <input type="hidden" name="visit_id" value="<%= visit ? visit.id : '' %>">
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('money.patient') %></span>
+      <select class="input" name="patient_id" required>
+        <% patients.forEach(p => { %>
+          <option value="<%= p.id %>" <%= String(p.id) === String(preselectPatient) ? 'selected' : '' %>><%= p.full_name %> · <%= p.code %> · <%= p.phone || '' %></option>
+        <% }) %>
+      </select>
+    </label>
+    <% if (visit) { %>
+      <label class="field">
+        <span><%= t('visit.title') %></span>
+        <input class="input" value="<%= visit.code || '' %> · <%= visit.doctor_name || '' %>" disabled>
+      </label>
+    <% } %>
+  </div>
+
+  <table class="table rx-table" id="lineTable">
+    <thead>
+      <tr>
+        <th style="width:34%"><%= t('money.item') %></th>
+        <th><%= t('money.kind.consultation') %></th>
+        <th><%= t('common.doctor') %></th>
+        <th><%= t('money.qty') %></th>
+        <th><%= t('money.price') %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="line-row">
+        <td><input class="input" name="description" value="<%= visit ? t('money.kind.consultation') : '' %>" placeholder="<%= t('money.kind.consultation') %>" required></td>
+        <td>
+          <select class="input" name="kind">
+            <% kinds.forEach(k => { %><option value="<%= k %>"><%= t('money.kind.' + k) %></option><% }) %>
+          </select>
+        </td>
+        <td>
+          <select class="input" name="doctor_id">
+            <option value="">—</option>
+            <% doctors.forEach(d => { %>
+              <option value="<%= d.id %>" <%= visit && String(visit.doctor_id) === String(d.id) ? 'selected' : '' %>><%= d.full_name_ar %></option>
+            <% }) %>
+          </select>
+        </td>
+        <td><input class="input mono" name="qty" value="1" inputmode="decimal"></td>
+        <td><input class="input mono" name="unit_price" value="<%= visit && visit.default_fee ? Number(visit.default_fee) : '' %>" inputmode="decimal" placeholder="0"></td>
+        <td><button class="btn ghost xs line-del" type="button">✕</button></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="form-actions between">
+    <button class="btn ghost sm" type="button" id="lineAdd"><%- include('partials/icon', { name: 'plus' }) %><%= t('money.add_item') %></button>
+    <div class="totals-inline">
+      <span class="total-preview"><%= t('money.total') %> <strong id="invTotal">0</strong></span>
+      <label class="field">
+        <span><%= t('money.discount') %></span>
+        <input class="input mono" name="discount" value="0" inputmode="decimal" style="width:120px">
+      </label>
+    </div>
+  </div>
+
+  <label class="field">
+    <span><%= t('common.notes') %> <em><%= t('common.optional') %></em></span>
+    <input class="input" name="notes" maxlength="200">
+  </label>
+
+  <div class="form-actions">
+    <a class="btn ghost" href="/money"><%= t('common.cancel') %></a>
+    <button class="btn" type="submit"><%= t('common.save') %></button>
+  </div>
+</form>
+
+<%- include('partials/bottom') %>

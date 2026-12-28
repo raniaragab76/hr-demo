@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= clinicName %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="app">
+<%
+  const nav = [
+    { key: 'dashboard', href: '/dashboard', perm: 'dashboard.view', label: t('nav.dashboard') },
+    { key: 'appointments', href: '/appointments', perm: 'appointments.view', label: t('nav.appointments') },
+    { key: 'queue', href: '/queue', perm: 'queue.view', label: t('nav.queue') },
+    { key: 'screen', href: '/screen', perm: 'screen.view', label: t('nav.screen') },
+    { key: 'patients', href: '/patients', perm: 'patients.view', label: t('nav.patients') },
+    { key: 'import', href: '/import', perm: 'import.manage', label: t('nav.import') },
+    { key: 'platform', href: '/platform', perm: 'platform.manage', label: t('nav.platform') },
+    { key: 'money', href: '/money', perm: 'money.view', label: t('nav.money') },
+    { key: 'earnings', href: '/me/earnings', perm: 'earnings.self', label: t('nav.earnings') },
+    { key: 'expenses', href: '/expenses', perm: 'expenses.manage', label: t('nav.expenses') },
+    { key: 'cash', href: '/cash', perm: 'cash.close', label: t('nav.cash') },
+    { key: 'reports', href: '/reports', perm: 'reports.view', label: t('nav.reports') },
+    { key: 'schedule', href: '/schedule', perm: 'schedule.view', label: t('nav.schedule') },
+    { key: 'staff', href: '/staff', perm: 'staff.manage', label: t('nav.staff') },
+    { key: 'audit', href: '/audit', perm: 'audit.view', label: t('nav.audit') },
+    { key: 'settings', href: '/settings', perm: 'settings.manage', label: t('nav.settings') }
+  ];
+%>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark"><% if (tenant && tenant.settings && tenant.settings.logoExt) { %><img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt=""><% } else { %><%= clinicName.trim().charAt(0) %><% } %></div>
+    <div class="brand-text">
+      <strong><%= clinicName %></strong>
+      <span><%= t('app.tagline') %></span>
+    </div>
+  </div>
+  <nav class="nav">
+    <% nav.forEach(item => { if (!can(item.perm)) return; %>
+      <a class="nav-link <%= page === item.key ? 'active' : '' %>" href="<%= item.href %>">
+        <%- include('icon', { name: item.key }) %>
+        <span><%= item.label %></span>
+      </a>
+    <% }) %>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="avatar"><%= user.name.trim().charAt(0) %></div>
+      <div class="user-meta">
+        <strong><%= user.name %></strong>
+        <span><%= t('staff.' + user.role) %></span>
+      </div>
+    </div>
+    <form method="post" action="/logout">
+      <button class="btn ghost sm" type="submit"><%= t('nav.logout') %></button>
+    </form>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1><%= title %></h1>
+      <p class="sub"><%= typeof subtitle !== 'undefined' ? subtitle : '' %></p>
+    </div>
+    <div class="topbar-actions">
+      <a class="lang-toggle" href="/lang?to=<%= lang === 'ar' ? 'en' : 'ar' %>&back=<%= encodeURIComponent(path) %>"><%= t('landing.lang') %></a>
+    </div>
+  </header>
+  <% if (typeof flash !== 'undefined' && flash) { %>
+    <div class="flash ok"><%= t('flash.saved') %></div>
+  <% } %>
+  <% if (typeof err !== 'undefined' && err) { %>
+    <div class="flash bad"><%= err === 'conflict' ? t('appt.conflict') : (err === 'off_hours' ? t('appt.off_hours') : (err === 'over' ? t('money.over') : t('flash.error'))) %></div>
+  <% } %>

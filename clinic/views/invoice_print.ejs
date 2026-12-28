@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title><%= inv.number %> · <%= clinicName %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="rx-sheet">
+  <div class="rx-page">
+    <header class="rx-head">
+      <div class="rx-clinic">
+        <div class="rx-logo"><% if (tenant && tenant.settings && tenant.settings.logoExt) { %><img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt=""><% } else { %><%= clinicName.trim().charAt(0) %><% } %></div>
+        <div>
+          <h1><%= clinicName %></h1>
+          <p><%= tenant.name_en %></p>
+          <p class="tiny"><%= (tenant.settings && tenant.settings.address) || (branch && branch.address_ar) || '' %></p>
+          <p class="tiny" dir="ltr"><%= (tenant.settings && tenant.settings.phone) || (branch && branch.phone) || '' %></p>
+        </div>
+      </div>
+      <div class="rx-doctor">
+        <strong><%= invDoctor ? invDoctor.full_name_ar : '' %></strong>
+        <span><%= invDoctor ? (invDoctor.specialty_ar || '') : '' %></span>
+        <% if (otherDocs) { %><span class="tiny">+ <%= otherDocs %> <%= t('money.other_docs') %></span><% } %>
+        <span class="mono"><%= inv.number %></span>
+        <span class="tiny"><%= fmtDate(inv.issued_at) %></span>
+      </div>
+    </header>
+
+    <section class="rx-patient">
+      <div><span><%= t('money.patient') %></span><strong><%= inv.patient_name %></strong></div>
+      <div><span><%= t('patients.code') %></span><strong class="mono"><%= inv.patient_code %></strong></div>
+      <div><span><%= t('common.date') %></span><strong><%= fmtDate(inv.issued_at) %></strong></div>
+      <div><span><%= t('common.status') %></span><strong><%= t('money.status.' + inv.status) %></strong></div>
+    </section>
+
+    <table class="rx-items">
+      <thead>
+        <tr><th>#</th><th><%= t('money.item') %></th><th><%= t('common.doctor') %></th><th><%= t('money.qty') %></th><th><%= t('money.price') %></th><th><%= t('money.line') %></th></tr>
+      </thead>
+      <tbody>
+        <% items.forEach((it, n) => { %>
+          <tr>
+            <td class="mono"><%= n + 1 %></td>
+            <td><strong><%= it.description %></strong><em><%= t('money.kind.' + it.kind) %></em></td>
+            <td><%= it.doctor_name || '—' %></td>
+            <td class="mono"><%= Number(it.qty) %></td>
+            <td class="mono"><%= Number(it.unit_price).toLocaleString('en-US') %></td>
+            <td class="mono"><%= Number(it.line_total).toLocaleString('en-US') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="print-totals">
+      <div><span><%= t('money.subtotal') %></span><strong class="mono"><%= Number(inv.subtotal).toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.discount') %></span><strong class="mono"><%= Number(inv.discount).toLocaleString('en-US') %></strong></div>
+      <div class="grand"><span><%= t('money.total') %></span><strong class="mono"><%= Number(inv.total).toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.paid') %></span><strong class="mono"><%= paid.toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.remaining') %></span><strong class="mono"><%= remaining.toLocaleString('en-US') %></strong></div>
+    </div>
+
+    <% if (payments.length) { %>
+      <p class="rx-notes">
+        <%= t('money.payments') %>:
+        <% payments.forEach(p => { %> · <%= t('money.method.' + p.method) %> <%= Number(p.amount).toLocaleString('en-US') %><% }) %>
+      </p>
+    <% } %>
+
+    <footer class="rx-foot">
+      <div class="rx-sign">
+        <span><%= t('rx.authorized') %></span>
+        <div class="rx-line"></div>
+        <strong><%= clinicName %></strong>
+      </div>
+      <div class="rx-stamp"><span><%= t('rx.stamp') %></span></div>
+    </footer>
+  </div>
+  <div class="rx-actions no-print">
+    <button class="btn" onclick="window.print()"><%= t('common.print') %></button>
+    <a class="btn ghost" href="/invoices/<%= inv.id %>"><%= t('common.back') %></a>
+  </div>
+</body>
+</html>

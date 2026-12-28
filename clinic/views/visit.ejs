@@ -1,0 +1,111 @@
+<%- include('partials/top', { subtitle: t('visit.title') + ' · ' + (visit.code || '') }) %>
+
+<section class="card visit-head">
+  <div>
+    <h2><a class="link" href="/patients/<%= visit.patient_id %>"><%= visit.patient_name %></a></h2>
+    <p class="muted tiny">
+      <span class="mono"><%= visit.patient_code %></span>
+      <% if (visit.gender) { %> · <%= t('patients.' + visit.gender) %><% } %>
+      <% if (visit.birth_date) { %> · <%= ageFrom(visit.birth_date) %> <%= t('patients.years') %><% } %>
+      · <%= visit.doctor_name || '—' %>
+      · <%= fmtDateTime(visit.visit_date) %>
+    </p>
+    <% if (allergies.length) { %>
+      <p class="allergy-inline">
+        <strong><%= t('patients.allergies') %>:</strong>
+        <% allergies.forEach(a => { %><span class="allergy-chip s-<%= a.severity %>"><%= a.substance %></span><% }) %>
+      </p>
+    <% } %>
+  </div>
+  <div class="visit-vitals">
+    <% if (can('money.create')) { %>
+      <a class="btn ghost sm" href="/invoices/new?visit_id=<%= visit.id %>"><%= t('money.new_from_visit') %></a>
+    <% } %>
+    <% if (vitals.length) { const v = vitals[0]; %>
+      <span><%= t('vitals.bp') %> <strong class="mono"><%= v.bp_sys && v.bp_dia ? v.bp_sys + '/' + v.bp_dia : '—' %></strong></span>
+      <span><%= t('vitals.pulse') %> <strong class="mono"><%= v.pulse || '—' %></strong></span>
+      <span><%= t('vitals.temp') %> <strong class="mono"><%= v.temp_c || '—' %></strong></span>
+      <span><%= t('vitals.spo2') %> <strong class="mono"><%= v.spo2 || '—' %></strong></span>
+    <% } else { %>
+      <span class="muted tiny"><%= t('patients.no_vitals') %></span>
+    <% } %>
+  </div>
+</section>
+
+<div class="grid-2 visit-grid">
+  <section class="card">
+    <header class="card-head"><h2><%= t('visit.title') %></h2></header>
+    <form method="post" action="/visits/<%= visit.id %>" class="form-card bare">
+      <label class="field">
+        <span><%= t('visit.complaint') %></span>
+        <textarea class="input" name="complaint" rows="2"><%= visit.complaint || '' %></textarea>
+      </label>
+      <label class="field">
+        <span><%= t('visit.diagnosis') %></span>
+        <textarea class="input" name="diagnosis" rows="2"><%= visit.diagnosis || '' %></textarea>
+      </label>
+      <label class="field">
+        <span><%= t('visit.notes') %></span>
+        <textarea class="input" name="notes" rows="4"><%= visit.notes || '' %></textarea>
+      </label>
+      <label class="field">
+        <span><%= t('visit.follow_up') %></span>
+        <input class="input" type="date" name="follow_up_date" value="<%= visit.follow_up_date ? String(visit.follow_up_date).slice(0,10) : '' %>">
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit"><%= t('visit.save') %></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('visit.prescription') %></h2>
+      <% if (rx) { %>
+        <a class="btn ghost sm" href="/prescriptions/<%= rx.id %>/print" target="_blank"><%- include('partials/icon', { name: 'print' }) %><%= t('rx.print') %></a>
+      <% } %>
+    </header>
+
+    <form method="post" action="/visits/<%= visit.id %>/prescription" id="rxForm">
+      <datalist id="drugList">
+        <% drugs.forEach(d => { %><option value="<%= d.name_ar %>"><%= d.name_en %> · <%= d.strength || '' %></option><% }) %>
+      </datalist>
+      <table class="table rx-table" id="rxTable">
+        <thead>
+          <tr>
+            <th><%= t('rx.drug') %></th>
+            <th><%= t('rx.dose') %></th>
+            <th><%= t('rx.frequency') %></th>
+            <th><%= t('rx.duration') %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (items.length) { items.forEach(i => { %>
+            <tr class="rx-row">
+              <td><input class="input" name="drug_name" list="drugList" value="<%= i.drug_name %>" required></td>
+              <td><input class="input" name="dose" value="<%= i.dose || '' %>" placeholder="1 قرص"></td>
+              <td><input class="input" name="frequency" value="<%= i.frequency || '' %>" placeholder="مرتين يوميًا"></td>
+              <td><input class="input" name="duration" value="<%= i.duration || '' %>" placeholder="5 أيام"></td>
+              <td><button class="btn ghost xs rx-del" type="button">✕</button></td>
+            </tr>
+          <% }) } else { %>
+            <tr class="rx-row">
+              <td><input class="input" name="drug_name" list="drugList" required></td>
+              <td><input class="input" name="dose" placeholder="1 قرص"></td>
+              <td><input class="input" name="frequency" placeholder="مرتين يوميًا"></td>
+              <td><input class="input" name="duration" placeholder="5 أيام"></td>
+              <td><button class="btn ghost xs rx-del" type="button">✕</button></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+      <div class="form-actions between">
+        <button class="btn ghost sm" type="button" id="rxAdd"><%- include('partials/icon', { name: 'plus' }) %><%= t('rx.add_line') %></button>
+        <button class="btn" type="submit"><%= t('common.save') %></button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<%- include('partials/bottom') %>

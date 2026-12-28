@@ -1,0 +1,62 @@
+<%- include('partials/top', { subtitle: t('patients.new') }) %>
+
+<form method="post" action="/patients" class="card form-card">
+  <input type="hidden" name="next" value="<%= next %>">
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('common.name') %></span>
+      <input class="input" name="full_name" required maxlength="120" autofocus>
+    </label>
+    <label class="field">
+      <span><%= t('common.phone') %></span>
+      <input class="input" name="phone" dir="ltr" inputmode="tel" maxlength="20">
+    </label>
+    <label class="field">
+      <span><%= t('patients.alt_phone') %></span>
+      <input class="input" name="alt_phone" dir="ltr" maxlength="20">
+    </label>
+  </div>
+  <div class="form-row">
+    <label class="field">
+      <span><%= t('patients.gender') %></span>
+      <select class="input" name="gender">
+        <option value="female"><%= t('patients.female') %></option>
+        <option value="male"><%= t('patients.male') %></option>
+      </select>
+    </label>
+    <label class="field">
+      <span><%= t('patients.birth_date') %></span>
+      <input class="input" type="date" name="birth_date">
+    </label>
+    <label class="field">
+      <span><%= t('patients.national_id') %></span>
+      <input class="input" name="national_id" dir="ltr" maxlength="20">
+    </label>
+    <label class="field">
+      <span><%= t('patients.blood_type') %></span>
+      <input class="input" name="blood_type" maxlength="5" placeholder="O+">
+    </label>
+  </div>
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('patients.address') %></span>
+      <input class="input" name="address" maxlength="200">
+    </label>
+    <label class="field">
+      <span><%= t('settings.branch') %></span>
+      <select class="input" name="branch_id">
+        <% branches.forEach(b => { %><option value="<%= b.id %>"><%= b.name_ar %></option><% }) %>
+      </select>
+    </label>
+  </div>
+  <label class="field">
+    <span><%= t('common.notes') %> <em><%= t('common.optional') %></em></span>
+    <textarea class="input" name="notes" rows="2" maxlength="500"></textarea>
+  </label>
+  <div class="form-actions">
+    <a class="btn ghost" href="/patients"><%= t('common.cancel') %></a>
+    <button class="btn" type="submit"><%= t('common.save') %></button>
+  </div>
+</form>
+
+<%- include('partials/bottom') %>

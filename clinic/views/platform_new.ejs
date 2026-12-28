@@ -1,0 +1,73 @@
+<%- include('partials/top', { subtitle: t('plat.sub') }) %>
+
+<% if (err) { %><div class="flash bad"><%= t('plat.err.' + err) %></div><% } %>
+
+<form method="post" action="/platform" class="card form-card">
+  <header class="card-head"><h2><%= t('plat.new') %></h2></header>
+
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('plat.name_ar') %></span>
+      <input class="input" name="name_ar" value="<%= form.name_ar || '' %>" required>
+    </label>
+    <label class="field grow">
+      <span><%= t('plat.name_en') %></span>
+      <input class="input" name="name_en" dir="ltr" value="<%= form.name_en || '' %>">
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('plat.slug') %></span>
+      <input class="input" name="slug" dir="ltr" pattern="[a-z0-9][a-z0-9-]*" value="<%= form.slug || '' %>" required>
+    </label>
+    <label class="field">
+      <span><%= t('plat.plan') %></span>
+      <select class="input" name="plan">
+        <% ['clinic','center','trial'].forEach(p => { %>
+          <option value="<%= p %>" <%= (form.plan || 'clinic') === p ? 'selected' : '' %>><%= t('plat.plan.' + p) %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label class="field">
+      <span><%= t('plat.color') %></span>
+      <input class="input" type="color" name="color" value="<%= form.color || '#0f766e' %>" style="height:42px">
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('plat.phone') %></span>
+      <input class="input" name="phone" dir="ltr" value="<%= form.phone || '' %>">
+    </label>
+    <label class="field grow">
+      <span><%= t('plat.address') %></span>
+      <input class="input" name="address" value="<%= form.address || '' %>">
+    </label>
+  </div>
+
+  <h3 class="section-title"><%= t('plat.owner') %></h3>
+  <div class="form-row">
+    <label class="field grow">
+      <span><%= t('plat.owner_name') %></span>
+      <input class="input" name="owner_name" value="<%= form.owner_name || '' %>" required>
+    </label>
+    <label class="field grow">
+      <span><%= t('plat.owner_email') %></span>
+      <input class="input" type="email" name="owner_email" dir="ltr" value="<%= form.owner_email || '' %>" required>
+    </label>
+    <label class="field">
+      <span><%= t('plat.owner_password') %></span>
+      <input class="input" name="owner_password" dir="ltr" minlength="6" required>
+    </label>
+  </div>
+
+  <p class="note"><%= t('plat.sub') %></p>
+
+  <div class="form-actions">
+    <a class="btn ghost" href="/platform"><%= t('common.cancel') %></a>
+    <button class="btn" type="submit"><%= t('plat.create') %></button>
+  </div>
+</form>
+
+<%- include('partials/bottom') %>

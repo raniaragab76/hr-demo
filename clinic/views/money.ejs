@@ -1,0 +1,79 @@
+<%- include('partials/top', { subtitle: from + ' → ' + to }) %>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon green"><%- include('partials/icon', { name: 'clock' }) %></div>
+    <div><span><%= t('money.collected_today') %></span><strong><%= Number(totals.today).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><%- include('partials/icon', { name: 'calendar' }) %></div>
+    <div><span><%= t('money.collected_month') %></span><strong><%= Number(totals.month).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon amber"><%- include('partials/icon', { name: 'audit' }) %></div>
+    <div><span><%= t('money.outstanding') %></span><strong><%= Number(outstanding).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon violet"><%- include('partials/icon', { name: 'queue' }) %></div>
+    <div><span><%= t('money.expenses_month') %></span><strong><%= Number(expensesMonth).toLocaleString('en-US') %></strong></div>
+  </div>
+</section>
+
+<section class="toolbar">
+  <form method="get" action="/money" class="inline">
+    <input class="input" type="date" name="from" value="<%= from %>">
+    <input class="input" type="date" name="to" value="<%= to %>">
+    <select class="input" name="status">
+      <option value=""><%= t('money.all_statuses') %></option>
+      <% ['unpaid','partial','paid','void'].forEach(s => { %>
+        <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= t('money.status.' + s) %></option>
+      <% }) %>
+    </select>
+    <button class="btn ghost" type="submit"><%= t('common.search') %></button>
+  </form>
+  <div class="toolbar-actions">
+    <a class="btn ghost" href="/money/print?from=<%= from %>&to=<%= to %>" target="_blank"><%= t('money.list_print') %></a>
+    <a class="btn ghost" href="/money/export.csv?from=<%= from %>&to=<%= to %>&status=<%= status %>"><%= t('common.export') %></a>
+    <% if (can('money.create')) { %>
+      <a class="btn" href="/invoices/new"><%= t('money.new') %></a>
+    <% } %>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-head"><h2><%= t('money.invoices') %></h2></header>
+  <% if (!rows.length) { %>
+    <p class="empty"><%= t('money.none') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('money.number') %></th>
+          <th><%= t('common.date') %></th>
+          <th><%= t('common.patient') %></th>
+          <th><%= t('money.total') %></th>
+          <th><%= t('money.paid') %></th>
+          <th><%= t('money.remaining') %></th>
+          <th><%= t('common.status') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(i => { const rem = Number(i.total) - Number(i.paid_amount); %>
+          <tr>
+            <td class="mono"><a class="link" href="/invoices/<%= i.id %>"><%= i.number %></a></td>
+            <td class="muted tiny"><%= fmtDateTime(i.issued_at) %></td>
+            <td><%= i.patient_name %><span class="muted tiny mono"><%= i.patient_code %></span></td>
+            <td class="mono"><%= Number(i.total).toLocaleString('en-US') %></td>
+            <td class="mono"><%= Number(i.paid_amount).toLocaleString('en-US') %></td>
+            <td class="mono <%= rem > 0 ? 'due' : '' %>"><%= rem.toLocaleString('en-US') %></td>
+            <td><span class="badge pay-<%= i.status %>"><%= t('money.status.' + i.status) %></span></td>
+            <td class="end"><a class="btn ghost xs" href="/invoices/<%= i.id %>"><%= t('common.open') %></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/bottom') %>

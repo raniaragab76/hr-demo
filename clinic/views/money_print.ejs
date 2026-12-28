@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title><%= title %> · <%= clinicName %></title>
+  <link rel="stylesheet" href="/public/app.css">
+  <style>:root { --brand: <%= brand %>; }</style>
+</head>
+<body class="rx-sheet">
+  <div class="rx-page">
+    <header class="rx-head">
+      <div class="rx-clinic">
+        <div class="rx-logo"><% if (tenant && tenant.settings && tenant.settings.logoExt) { %><img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt=""><% } else { %><%= clinicName.trim().charAt(0) %><% } %></div>
+        <div>
+          <h1><%= clinicName %></h1>
+          <p><%= tenant.name_en %></p>
+          <p class="tiny"><%= (tenant.settings && tenant.settings.address) || (branch && branch.address_ar) || '' %></p>
+          <p class="tiny" dir="ltr"><%= (tenant.settings && tenant.settings.phone) || (branch && branch.phone) || '' %></p>
+        </div>
+      </div>
+      <div class="rx-doctor">
+        <strong><%= t('money.list_print') %></strong>
+        <span class="mono"><%= fmtDate(from) %> → <%= fmtDate(to) %></span>
+        <span class="tiny"><%= t('cash.printed_at') %> <%= fmtDateTime(new Date()) %></span>
+      </div>
+    </header>
+
+    <section class="rx-patient">
+      <div><span><%= t('money.count') %></span><strong class="mono"><%= rows.length %></strong></div>
+      <div><span><%= t('money.total') %></span><strong class="mono"><%= totals.total.toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.paid') %></span><strong class="mono"><%= totals.paid.toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.remaining') %></span><strong class="mono"><%= (totals.total - totals.paid).toLocaleString('en-US') %></strong></div>
+    </section>
+
+    <table class="rx-items">
+      <thead>
+        <tr>
+          <th>#</th><th><%= t('money.invoice_no') %></th><th><%= t('common.date') %></th>
+          <th><%= t('money.patient') %></th><th><%= t('money.total') %></th>
+          <th><%= t('money.paid') %></th><th><%= t('money.remaining') %></th><th><%= t('common.status') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!rows.length) { %>
+          <tr><td colspan="8" class="tiny muted"><%= t('money.none') %></td></tr>
+        <% } %>
+        <% rows.forEach((x, i) => { %>
+          <tr>
+            <td class="mono"><%= i + 1 %></td>
+            <td class="mono"><%= x.number %></td>
+            <td class="tiny nw"><%= fmtDate(x.issued_at) %></td>
+            <td><%= x.patient_name %> <span class="tiny muted mono"><%= x.patient_code %></span></td>
+            <td class="mono"><%= Number(x.total).toLocaleString('en-US') %></td>
+            <td class="mono"><%= Number(x.paid).toLocaleString('en-US') %></td>
+            <td class="mono"><%= (Number(x.total) - Number(x.paid)).toLocaleString('en-US') %></td>
+            <td class="tiny"><%= t('money.status.' + x.status) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="4"><%= t('money.total') %></th>
+          <th class="mono"><%= totals.total.toLocaleString('en-US') %></th>
+          <th class="mono"><%= totals.paid.toLocaleString('en-US') %></th>
+          <th class="mono"><%= (totals.total - totals.paid).toLocaleString('en-US') %></th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+
+    <footer class="rx-foot">
+      <div class="rx-sign">
+        <span><%= t('cash.sign_accountant') %></span>
+        <div class="rx-line"></div>
+        <strong></strong>
+      </div>
+      <div class="rx-sign">
+        <span><%= t('cash.sign_manager') %></span>
+        <div class="rx-line"></div>
+        <strong><%= clinicName %></strong>
+      </div>
+    </footer>
+  </div>
+  <div class="rx-actions no-print">
+    <button class="btn" onclick="window.print()"><%= t('common.print') %></button>
+    <a class="btn ghost" href="/money?from=<%= from %>&to=<%= to %>"><%= t('common.back') %></a>
+  </div>
+</body>
+</html>

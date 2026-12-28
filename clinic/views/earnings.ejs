@@ -1,0 +1,89 @@
+<%- include('partials/top', { subtitle: t('earn.sub') }) %>
+
+<section class="toolbar">
+  <div class="date-nav">
+    <% [7, 30, 90].forEach(d => { %>
+      <a class="btn ghost sm <%= days === d ? 'on' : '' %>" href="/me/earnings?days=<%= d %>"><%= d %> <%= t('earn.days') %></a>
+    <% }) %>
+  </div>
+  <div class="toolbar-actions">
+    <span class="hint mono"><%= from %> → <%= to %></span>
+    <a class="btn ghost sm" href="/me/earnings/export.csv?days=<%= days %>"><%= t('common.export') %></a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon green"><%- include('partials/icon', { name: 'wallet' }) %></div>
+    <div><span><%= t('earn.my_share') %></span><strong><%= Number(kpi.share).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><%- include('partials/icon', { name: 'clock' }) %></div>
+    <div><span><%= t('earn.my_collected') %></span><strong><%= Number(kpi.collected).toLocaleString('en-US') %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon amber"><%- include('partials/icon', { name: 'audit' }) %></div>
+    <div><span><%= t('money.count') %></span><strong><%= kpi.invoices %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon violet"><%- include('partials/icon', { name: 'patients' }) %></div>
+    <div><span><%= t('money.patient') %></span><strong><%= kpi.patients %></strong></div>
+  </div>
+</section>
+
+<p class="note"><%= t('earn.note') %> <strong><%= sharePct %>%</strong></p>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head"><h2><%= t('earn.by_day') %></h2></header>
+    <% if (!byDay.length) { %>
+      <p class="empty"><%= t('earn.none') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr><th><%= t('common.date') %></th><th><%= t('money.count') %></th><th><%= t('earn.collected') %></th><th><%= t('earn.share') %></th></tr>
+        </thead>
+        <tbody>
+          <% byDay.forEach(d => { %>
+            <tr>
+              <td class="tiny"><%= fmtDate(d.day) %></td>
+              <td class="mono"><%= d.invoices %></td>
+              <td class="mono"><%= Number(d.collected).toLocaleString('en-US') %></td>
+              <td class="mono"><strong><%= Number(d.share).toLocaleString('en-US') %></strong></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('earn.lines') %></h2></header>
+      <% if (!lines.length) { %>
+        <p class="empty"><%= t('earn.none') %></p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr><th><%= t('money.invoice_no') %></th><th><%= t('money.patient') %></th><th><%= t('money.item') %></th><th><%= t('earn.share') %></th></tr>
+          </thead>
+          <tbody>
+            <% lines.forEach(l => { %>
+              <tr>
+                <td class="tiny">
+                  <span class="mono"><%= l.number %></span>
+                  <span class="muted tiny"><%= fmtDate(l.issued_at) %></span>
+                </td>
+                <td class="tiny"><%= l.patient_name %><span class="muted mono tiny"><%= l.patient_code %></span></td>
+                <td class="tiny"><%= l.description %><span class="muted mono tiny"><%= Number(l.line_total).toLocaleString('en-US') %></span></td>
+                <td class="mono"><%= Number(l.line_share).toLocaleString('en-US') %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

@@ -1,0 +1,20 @@
+{
+  "name": "eyada-clinic-suite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:start": "node pg-run.mjs",
+    "migrate": "node migrate.mjs",
+    "seed": "node seed.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.16.3",
+    "puppeteer-core": "^24.0.0"
+  }
+}

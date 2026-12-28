@@ -1,0 +1,70 @@
+<%- include('partials/top', { subtitle: t('queue.sub') + ' · ' + fmtDate(today) }) %>
+
+<% if (!rows.length) { %>
+  <section class="card"><p class="empty"><%= t('queue.empty') %></p></section>
+<% } else { %>
+  <section class="queue-list">
+    <% rows.forEach(a => { const waited = Math.max(0, Math.round((now - new Date(a.updated_at || a.created_at).getTime()) / 60000)); %>
+      <article class="queue-card s-<%= a.status %>">
+        <div class="queue-no"><span>#</span><strong><%= a.queue_no || '—' %></strong></div>
+        <div class="queue-body">
+          <div class="queue-name">
+            <a class="link" href="/patients/<%= a.patient_id %>"><%= a.patient_name %></a>
+            <span class="muted tiny"><%= a.patient_code %> · <%= a.patient_phone || '' %></span>
+          </div>
+          <div class="queue-meta">
+            <span><%= t('common.doctor') %>: <strong><%= a.doctor_name %></strong></span>
+            <span class="mono"><%= hhmm(a.start_time) %></span>
+            <span><%= t('queue.waiting_since') %> <%= hhmm(a.updated_at ? new Date(a.updated_at).toTimeString().slice(0,5) : a.start_time) %></span>
+            <span class="waited"><%= waited %> <%= t('queue.minutes') %></span>
+          </div>
+        </div>
+        <div class="queue-actions">
+          <span class="badge s-<%= a.status %>"><%= t('status.' + a.status) %></span>
+          <% if (can('queue.act')) { %>
+            <% if (a.status === 'arrived') { %>
+              <form method="post" action="/appointments/<%= a.id %>/status">
+                <input type="hidden" name="status" value="in_progress">
+                <input type="hidden" name="redirect" value="visit">
+                <button class="btn sm" type="submit"><%= t('appt.call') %></button>
+              </form>
+            <% } else { %>
+              <a class="btn ghost sm" href="/visits/<%= a.visit_id || '' %>"><%= t('appt.open_visit') %></a>
+              <form method="post" action="/appointments/<%= a.id %>/status">
+                <input type="hidden" name="status" value="done">
+                <input type="hidden" name="back" value="/queue">
+                <button class="btn sm" type="submit"><%= t('appt.finish') %></button>
+              </form>
+            <% } %>
+            <form method="post" action="/appointments/<%= a.id %>/status">
+              <input type="hidden" name="status" value="no_show">
+              <input type="hidden" name="back" value="/queue">
+              <button class="btn ghost sm" type="submit"><%= t('appt.no_show') %></button>
+            </form>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+
+<% if (done.length) { %>
+  <section class="card">
+    <h2><%= t('dash.done') %></h2>
+    <table class="table">
+      <thead><tr><th><%= t('appt.queue_no') %></th><th><%= t('common.patient') %></th><th><%= t('common.doctor') %></th><th><%= t('common.status') %></th></tr></thead>
+      <tbody>
+        <% done.forEach(a => { %>
+          <tr>
+            <td class="mono"><%= a.queue_no || '—' %></td>
+            <td><a class="link" href="/patients/<%= a.patient_id %>"><%= a.patient_name %></a></td>
+            <td><%= a.doctor_name %></td>
+            <td><span class="badge s-<%= a.status %>"><%= t('status.' + a.status) %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+<% } %>
+
+<%- include('partials/bottom') %>

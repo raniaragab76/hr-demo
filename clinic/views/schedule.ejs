@@ -1,0 +1,93 @@
+<%- include('partials/top', { subtitle: t('schedule.sub') }) %>
+
+<div class="grid-2 schedule-grid">
+  <div class="main-col">
+    <% doctors.forEach(d => { const mine = shifts.filter(s => s.doctor_id === d.id); %>
+      <section class="card">
+        <header class="card-head">
+          <div class="doc-title">
+            <div class="avatar sm"><%= d.full_name_ar.trim().charAt(0) %></div>
+            <div><h2><%= d.full_name_ar %></h2><span class="muted tiny"><%= d.specialty_ar || '' %></span></div>
+          </div>
+        </header>
+        <% if (!mine.length) { %>
+          <p class="empty"><%= t('schedule.none') %></p>
+        <% } else { %>
+          <table class="table compact">
+            <thead><tr><th><%= t('schedule.weekday') %></th><th><%= t('schedule.from') %></th><th><%= t('schedule.to') %></th><th><%= t('schedule.slot') %></th><th></th></tr></thead>
+            <tbody>
+              <% mine.forEach(s => { %>
+                <tr>
+                  <td><%= weekdays[s.weekday] %></td>
+                  <td class="mono"><%= hhmm(s.start_time) %></td>
+                  <td class="mono"><%= hhmm(s.end_time) %></td>
+                  <td class="mono"><%= s.slot_minutes %> <%= t('schedule.minutes') %></td>
+                  <td class="end">
+                    <% if (can('schedule.manage')) { %>
+                      <form method="post" action="/schedule/<%= s.id %>/delete">
+                        <button class="btn ghost xs" type="submit"><%= t('common.delete') %></button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+        <% if (can('schedule.manage')) { %>
+          <form method="post" action="/schedule" class="mini-grid add-shift">
+            <input type="hidden" name="doctor_id" value="<%= d.id %>">
+            <label><span><%= t('schedule.weekday') %></span>
+              <select class="input" name="weekday">
+                <% weekdays.forEach((w, i) => { %><option value="<%= i %>"><%= w %></option><% }) %>
+              </select>
+            </label>
+            <label><span><%= t('schedule.from') %></span><input class="input mono" type="time" name="start_time" value="09:00" required></label>
+            <label><span><%= t('schedule.to') %></span><input class="input mono" type="time" name="end_time" value="15:00" required></label>
+            <label><span><%= t('schedule.slot') %></span><input class="input mono" type="number" name="slot_minutes" value="20" min="5" max="120" step="5"></label>
+            <button class="btn sm" type="submit"><%= t('schedule.add') %></button>
+          </form>
+        <% } %>
+      </section>
+    <% }) %>
+  </div>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('schedule.exceptions') %></h2></header>
+      <% if (!exceptions.length) { %>
+        <p class="empty"><%= t('common.none') %></p>
+      <% } else { %>
+        <ul class="exc-list">
+          <% exceptions.forEach(e => { %>
+            <li>
+              <div>
+                <strong><%= e.doctor_name %></strong>
+                <span class="muted tiny"><%= fmtDate(e.on_date) %><% if (e.note) { %> · <%= e.note %><% } %></span>
+              </div>
+              <span class="badge s-cancelled"><%= t('schedule.closed') %></span>
+              <% if (can('schedule.manage')) { %>
+                <form method="post" action="/schedule/exceptions/<%= e.id %>/delete"><button class="btn ghost xs" type="submit">✕</button></form>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+      <% if (can('schedule.manage')) { %>
+        <form method="post" action="/schedule/exceptions" class="mini-grid">
+          <label class="span-2"><span><%= t('common.doctor') %></span>
+            <select class="input" name="doctor_id">
+              <% doctors.forEach(d => { %><option value="<%= d.id %>"><%= d.full_name_ar %></option><% }) %>
+            </select>
+          </label>
+          <label class="span-2"><span><%= t('common.date') %></span><input class="input" type="date" name="on_date" required></label>
+          <label class="span-2"><span><%= t('schedule.exception_note') %></span><input class="input" name="note" maxlength="120"></label>
+          <input type="hidden" name="is_closed" value="1">
+          <button class="btn sm span-2" type="submit"><%= t('schedule.add_exception') %></button>
+        </form>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

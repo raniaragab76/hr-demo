@@ -1,0 +1,89 @@
+<%- include('partials/top', { subtitle: inv.number + ' · ' + fmtDateTime(inv.issued_at) }) %>
+
+<section class="card invoice-head">
+  <div>
+    <h2><%= inv.number %> <span class="badge pay-<%= inv.status %>"><%= t('money.status.' + inv.status) %></span></h2>
+    <p class="muted">
+      <a class="link" href="/patients/<%= inv.patient_id %>"><%= inv.patient_name %></a>
+      · <span class="mono"><%= inv.patient_code %></span>
+      <% if (inv.patient_phone) { %> · <span class="mono" dir="ltr"><%= inv.patient_phone %></span><% } %>
+      <% if (inv.visit_code) { %> · <%= t('visit.title') %> <span class="mono"><%= inv.visit_code %></span><% } %>
+    </p>
+  </div>
+  <div class="invoice-actions">
+    <a class="btn ghost" href="/invoices/<%= inv.id %>/print" target="_blank"><%- include('partials/icon', { name: 'print' }) %><%= t('money.print') %></a>
+    <% if (can('money.void') && inv.status !== 'void') { %>
+      <form method="post" action="/invoices/<%= inv.id %>/void"><button class="btn ghost sm" type="submit"><%= t('money.void') %></button></form>
+    <% } %>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head"><h2><%= t('money.invoices') %></h2></header>
+    <table class="table">
+      <thead><tr><th><%= t('money.item') %></th><th><%= t('common.doctor') %></th><th><%= t('money.qty') %></th><th><%= t('money.price') %></th><th><%= t('money.line') %></th></tr></thead>
+      <tbody>
+        <% items.forEach(it => { %>
+          <tr>
+            <td><strong><%= it.description %></strong><span class="muted tiny"><%= t('money.kind.' + it.kind) %></span></td>
+            <td><%= it.doctor_name || '—' %><% if (it.share_pct) { %><span class="muted tiny"><%= it.share_pct %>%</span><% } %></td>
+            <td class="mono"><%= Number(it.qty) %></td>
+            <td class="mono"><%= Number(it.unit_price).toLocaleString('en-US') %></td>
+            <td class="mono"><%= Number(it.line_total).toLocaleString('en-US') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div class="totals-box">
+      <div><span><%= t('money.subtotal') %></span><strong class="mono"><%= Number(inv.subtotal).toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.discount') %></span><strong class="mono">− <%= Number(inv.discount).toLocaleString('en-US') %></strong></div>
+      <div class="grand"><span><%= t('money.total') %></span><strong class="mono"><%= Number(inv.total).toLocaleString('en-US') %></strong></div>
+      <div><span><%= t('money.paid') %></span><strong class="mono"><%= paid.toLocaleString('en-US') %></strong></div>
+      <div class="<%= remaining > 0 ? 'due' : '' %>"><span><%= t('money.remaining') %></span><strong class="mono"><%= remaining.toLocaleString('en-US') %></strong></div>
+    </div>
+  </section>
+
+  <aside class="side-col">
+    <% if (can('money.pay') && remaining > 0 && inv.status !== 'void') { %>
+      <section class="card">
+        <header class="card-head"><h2><%= t('money.payment') %></h2></header>
+        <form method="post" action="/invoices/<%= inv.id %>/payments" class="mini-grid">
+          <label class="span-2"><span><%= t('money.amount') %></span>
+            <input class="input mono" name="amount" value="<%= remaining %>" inputmode="decimal" onfocus="this.select()" required></label>
+          <label class="span-2"><span><%= t('money.method') %></span>
+            <select class="input" name="method">
+              <% methods.forEach(m => { %><option value="<%= m %>"><%= t('money.method.' + m) %></option><% }) %>
+            </select>
+          </label>
+          <label class="span-2"><span><%= t('money.reference') %> <em><%= t('common.optional') %></em></span>
+            <input class="input" name="reference" dir="ltr"></label>
+          <button class="btn span-2" type="submit"><%= t('money.payment') %></button>
+        </form>
+      </section>
+    <% } %>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('money.payments') %></h2></header>
+      <% if (!payments.length) { %>
+        <p class="empty"><%= t('common.none') %></p>
+      <% } else { %>
+        <table class="table compact">
+          <thead><tr><th><%= t('common.date') %></th><th><%= t('money.method') %></th><th><%= t('money.amount') %></th><th><%= t('audit.actor') %></th></tr></thead>
+          <tbody>
+            <% payments.forEach(p => { %>
+              <tr>
+                <td class="tiny"><%= fmtDateTime(p.paid_at) %></td>
+                <td><span class="badge method-<%= p.method %>"><%= t('money.method.' + p.method) %></span></td>
+                <td class="mono"><%= Number(p.amount).toLocaleString('en-US') %></td>
+                <td class="tiny muted"><%= p.received_by_name || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

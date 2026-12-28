@@ -1,0 +1,54 @@
+<%- include('partials/top', { subtitle: t('audit.sub') }) %>
+
+<section class="toolbar">
+  <form method="get" action="/audit" class="toolbar-actions" style="flex-wrap:wrap;gap:8px">
+    <input class="input" name="q" value="<%= filters.q %>" placeholder="<%= t('audit.filter') %>" style="width:180px">
+    <select class="input" name="actor" style="width:150px">
+      <option value=""><%= t('audit.actor_all') %></option>
+      <% actors.forEach(a => { %>
+        <option value="<%= a.actor_id %>" <%= filters.actor === String(a.actor_id) ? 'selected' : '' %>><%= a.name %></option>
+      <% }) %>
+    </select>
+    <input class="input" type="date" name="from" value="<%= filters.from %>" style="width:150px">
+    <input class="input" type="date" name="to" value="<%= filters.to %>" style="width:150px">
+    <button class="btn sm" type="submit"><%= t('audit.filter') %></button>
+    <a class="btn ghost sm" href="/audit"><%= t('audit.clear') %></a>
+  </form>
+  <span class="hint mono"><%= t('audit.count') %>: <%= total %></span>
+</section>
+
+<section class="card">
+  <% if (!rows.length) { %>
+    <p class="empty"><%= t('audit.empty') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr><th><%= t('audit.when') %></th><th><%= t('audit.actor') %></th><th><%= t('audit.action') %></th><th><%= t('audit.entity') %></th><th></th></tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(a => { %>
+          <tr>
+            <td class="tiny"><%= fmtDateTime(a.at) %></td>
+            <td>
+              <%= a.user_name || a.actor_name || '—' %>
+              <% if (a.ip) { %><span class="muted tiny mono" dir="ltr"><%= a.ip %></span><% } %>
+            </td>
+            <td><span class="mono tiny"><%= a.action %></span></td>
+            <td class="muted tiny">
+              <%= a.entity || '' %>
+              <% if (a.detail) { %> · <span class="mono"><%= JSON.stringify(a.detail).slice(0, 110) %></span><% } %>
+            </td>
+            <td></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% if (more) { %>
+      <div class="form-actions">
+        <a class="btn ghost sm" href="/audit?q=<%= encodeURIComponent(filters.q) %>&actor=<%= filters.actor %>&from=<%= filters.from %>&to=<%= filters.to %>&before=<%= rows[rows.length - 1].at.toISOString() %>"><%= t('audit.more') %></a>
+      </div>
+    <% } %>
+  <% } %>
+</section>
+
+<%- include('partials/bottom') %>

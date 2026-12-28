@@ -1,0 +1,66 @@
+<%- include('partials/top', { subtitle: t('staff.sub') }) %>
+
+<% if (flash) { %><div class="flash ok"><%= t('staff.updated') %></div><% } %>
+<% if (err === 'exists') { %><div class="flash bad"><%= t('plat.err.email') %></div><% } %>
+<% if (err === 'required') { %><div class="flash bad"><%= t('plat.err.required') %></div><% } %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head"><h2><%= t('staff.title') %></h2></header>
+    <table class="table">
+      <thead><tr><th><%= t('common.name') %></th><th><%= t('common.role') %></th><th><%= t('staff.specialty') %></th><th><%= t('common.status') %></th><th></th></tr></thead>
+      <tbody>
+        <% staff.forEach(s => { %>
+          <tr>
+            <td>
+              <strong><%= s.full_name_ar %></strong>
+              <span class="muted tiny" dir="ltr"><%= s.email %></span>
+            </td>
+            <td><span class="badge role-<%= s.role %>"><%= t('staff.' + s.role) %></span></td>
+            <td>
+              <%= s.specialty_ar || '—' %>
+              <% if (s.share_pct) { %><span class="muted tiny"> · <%= s.share_pct %>%</span><% } %>
+              <span class="muted tiny mono" dir="ltr"><%= s.phone || '' %></span>
+            </td>
+            <td class="tiny"><%= s.is_active ? t('staff.active') : t('staff.inactive') %></td>
+            <td><a class="btn ghost xs" href="/staff/<%= s.id %>"><%= t('staff.edit') %></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('staff.new') %></h2></header>
+      <form method="post" action="/staff" class="mini-grid">
+        <label class="span-2"><span><%= t('common.name') %></span><input class="input" name="full_name_ar" required></label>
+        <label class="span-2"><span><%= t('auth.email') %></span><input class="input" type="email" name="email" dir="ltr" required></label>
+        <label class="span-2"><span><%= t('auth.password') %></span><input class="input" type="text" name="password" dir="ltr" minlength="6" required></label>
+        <label><span><%= t('common.role') %></span>
+          <select class="input" name="role">
+            <% roles.filter(x => x !== 'owner').forEach(ro => { %><option value="<%= ro %>"><%= t('staff.' + ro) %></option><% }) %>
+          </select>
+        </label>
+        <label><span><%= t('staff.specialty') %></span><input class="input" name="specialty_ar"></label>
+        <label><span><%= t('staff.share') %></span><input class="input" type="number" name="share_pct" min="0" max="100" value="0"></label>
+        <label><span><%= t('common.phone') %></span><input class="input" name="phone" dir="ltr"></label>
+        <button class="btn span-2" type="submit"><%= t('common.add') %></button>
+      </form>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('staff.matrix') %></h2></header>
+      <ul class="method-list">
+        <% matrix.forEach(m => { %>
+          <li class="matrix-row">
+            <span class="badge role-<%= m.role %>"><%= t('staff.' + m.role) %></span>
+            <span class="tiny muted"><%= m.perms.join(' · ') %></span>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

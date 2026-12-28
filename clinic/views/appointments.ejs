@@ -1,0 +1,80 @@
+<%- include('partials/top', { subtitle: fmtDate(date) + ' · ' + weekdays[new Date(date + 'T00:00:00').getDay()] }) %>
+
+<section class="toolbar">
+  <div class="date-nav">
+    <a class="btn ghost sm" href="/appointments?date=<%= addDays(date, -1) %>">‹</a>
+    <form method="get" action="/appointments" class="inline">
+      <input class="input" type="date" name="date" value="<%= date %>" onchange="this.form.submit()">
+    </form>
+    <a class="btn ghost sm" href="/appointments?date=<%= addDays(date, 1) %>">›</a>
+    <a class="btn ghost sm" href="/appointments?date=<%= today %>"><%= t('common.today') %></a>
+  </div>
+  <div class="toolbar-actions">
+    <span class="hint"><%- include('partials/icon', { name: 'calendar' }) %><%= t('appt.drag_hint') %></span>
+    <% if (can('appointments.create')) { %>
+      <a class="btn ghost" href="/appointments/new?date=<%= date %>"><%= t('appt.book') %></a>
+      <a class="btn" href="/appointments/new?date=<%= date %>&walkin=1"><%= t('appt.walkin') %></a>
+    <% } %>
+  </div>
+</section>
+
+<% if (!cols.length) { %>
+  <section class="card"><p class="empty"><%= t('appt.no_schedule') %></p></section>
+<% } else { %>
+  <section class="card grid-card">
+    <div class="grid-scroll">
+      <table class="appt-grid">
+        <thead>
+          <tr>
+            <th class="time-col"><%= t('common.time') %></th>
+            <% cols.forEach(c => { %>
+              <th>
+                <div class="doc-head">
+                  <strong><%= c.doctor.full_name_ar %></strong>
+                  <span><%= c.doctor.specialty_ar || '' %></span>
+                  <small class="mono">
+                    <%= c.slots.length ? hhmm(toHHMM(c.slots[0])) + '–' + hhmm(toHHMM(c.slots[c.slots.length - 1] + c.step)) : (c.closed ? t('schedule.closed') : t('schedule.none')) %>
+                  </small>
+                </div>
+              </th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(row => { %>
+            <tr data-time="<%= row.time %>">
+              <th class="time-col mono"><%= Number(row.time.slice(3, 5)) % 15 === 0 ? row.time : '' %></th>
+              <% row.cells.forEach((cell, i) => { const col = cols[i]; %>
+                <% if (cell.type === 'span') { return; } %>
+                <% if (cell.type === 'appt') { %>
+                  <td class="cell-appt" rowspan="<%= cell.rowspan %>">
+                    <div class="appt-card s-<%= cell.appt.status %>" draggable="true"
+                         data-id="<%= cell.appt.id %>" data-status="<%= cell.appt.status %>">
+                      <div class="appt-top">
+                        <strong><%= cell.appt.patient_name %></strong>
+                        <span class="badge s-<%= cell.appt.status %>"><%= t('status.' + cell.appt.status) %></span>
+                      </div>
+                      <div class="appt-meta">
+                        <span class="mono"><%= hhmm(cell.appt.start_time) %>–<%= hhmm(cell.appt.end_time) %></span>
+                        <span class="mono"><%= cell.appt.patient_code %></span>
+                        <% if (cell.appt.queue_no) { %><span class="queue-pill">#<%= cell.appt.queue_no %></span><% } %>
+                      </div>
+                    </div>
+                  </td>
+                <% } else if (cell.type === 'free') { %>
+                  <td class="cell-free" data-doctor="<%= col.doctor.id %>" data-time="<%= cell.time %>" data-date="<%= date %>">
+                    <a class="free-hit" href="/appointments/new?date=<%= date %>&doctor_id=<%= col.doctor.id %>&time=<%= cell.time %>" title="<%= t('appt.book') %>"></a>
+                  </td>
+                <% } else { %>
+                  <td class="cell-off"></td>
+                <% } %>
+              <% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<%- include('partials/bottom') %>

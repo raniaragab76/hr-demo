@@ -1,0 +1,68 @@
+<%- include('partials/top', { subtitle: from + ' → ' + to }) %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('exp.title') %></h2>
+      <span class="mono"><%= t('exp.total') %>: <%= total.toLocaleString('en-US') %></span>
+    </header>
+    <% if (!rows.length) { %>
+      <p class="empty"><%= t('exp.none') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th><%= t('common.date') %></th><th><%= t('exp.category') %></th><th><%= t('exp.description') %></th><th><%= t('money.method') %></th><th><%= t('money.amount') %></th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(e => { %>
+            <tr>
+              <td class="tiny muted"><%= fmtDate(e.spent_at) %></td>
+              <td><%= t('exp.category.' + e.category) %></td>
+              <td><%= e.description %><span class="muted tiny"><%= e.paid_by_name || '' %></span></td>
+              <td><span class="badge method-<%= e.method %>"><%= t('money.method.' + e.method) %></span></td>
+              <td class="mono"><%= Number(e.amount).toLocaleString('en-US') %></td>
+              <td class="end">
+                <% if (can('expenses.manage')) { %>
+                  <form method="post" action="/expenses/<%= e.id %>/delete"><button class="btn ghost xs" type="submit">✕</button></form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('exp.new') %></h2></header>
+      <% if (can('expenses.manage')) { %>
+        <form method="post" action="/expenses" class="mini-grid">
+          <label><span><%= t('exp.category') %></span>
+            <select class="input" name="category">
+              <% categories.forEach(c => { %><option value="<%= c %>"><%= t('exp.category.' + c) %></option><% }) %>
+            </select>
+          </label>
+          <label><span><%= t('common.date') %></span><input class="input" type="date" name="spent_at"></label>
+          <label class="span-2"><span><%= t('exp.description') %></span><input class="input" name="description" required></label>
+          <label><span><%= t('money.amount') %></span><input class="input mono" name="amount" inputmode="decimal" required></label>
+          <label><span><%= t('money.method') %></span>
+            <select class="input" name="method">
+              <% methods.forEach(m => { %><option value="<%= m %>"><%= t('money.method.' + m) %></option><% }) %>
+            </select>
+          </label>
+          <button class="btn span-2" type="submit"><%= t('common.add') %></button>
+        </form>
+      <% } else { %>
+        <p class="empty"><%= t('errors.forbidden') %></p>
+      <% } %>
+    </section>
+    <section class="card">
+      <form method="get" action="/expenses" class="mini-grid">
+        <label><span><%= t('schedule.from') %></span><input class="input" type="date" name="from" value="<%= from %>"></label>
+        <label><span><%= t('schedule.to') %></span><input class="input" type="date" name="to" value="<%= to %>"></label>
+        <button class="btn ghost sm span-2" type="submit"><%= t('common.search') %></button>
+      </form>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

@@ -1,0 +1,61 @@
+<%- include('partials/top', { subtitle: t('plat.sub') }) %>
+
+<% if (flash) { %><div class="flash ok"><%= t('plat.created') %></div><% } %>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon green"><%- include('partials/icon', { name: 'staff' }) %></div>
+    <div><span><%= t('plat.clinics') %></span><strong><%= totals.clinics %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon blue"><%- include('partials/icon', { name: 'patients' }) %></div>
+    <div><span><%= t('plat.users') %></span><strong><%= totals.users %></strong></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon amber"><%- include('partials/icon', { name: 'patients' }) %></div>
+    <div><span><%= t('plat.patients') %></span><strong><%= totals.patients %></strong></div>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-head">
+    <h2><%= t('plat.title') %></h2>
+    <div class="toolbar-actions">
+      <a class="btn sm" href="/platform/new"><%- include('partials/icon', { name: 'plus' }) %><%= t('plat.new') %></a>
+    </div>
+  </header>
+  <table class="table">
+    <thead>
+      <tr>
+        <th><%= t('plat.tenant') %></th>
+        <th><%= t('plat.slug') %></th>
+        <th><%= t('plat.plan') %></th>
+        <th><%= t('plat.users') %></th>
+        <th><%= t('plat.patients') %></th>
+        <th><%= t('common.status') %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% tenants.forEach(x => { %>
+        <tr>
+          <td>
+            <strong><%= x.name_ar %></strong>
+            <span class="muted tiny"><%= x.name_en %></span>
+          </td>
+          <td class="mono tiny" dir="ltr"><%= x.slug %></td>
+          <td class="tiny"><%= t('plat.plan.' + x.plan) %></td>
+          <td class="mono"><%= x.users %></td>
+          <td class="mono"><%= x.patients %></td>
+          <td>
+            <% if (x.is_active) { %><span class="badge s-done"><%= t('plat.active') %></span>
+            <% } else { %><span class="badge s-no_show"><%= t('plat.inactive') %></span><% } %>
+          </td>
+          <td><a class="btn ghost xs" href="/platform/<%= x.id %>"><%= t('plat.open') %></a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('partials/bottom') %>

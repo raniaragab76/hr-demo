@@ -1,0 +1,70 @@
+<%- include('partials/top', { subtitle: walkin ? t('appt.walkin') : t('appt.book') }) %>
+
+<form method="get" action="/appointments/new" class="card form-card" id="pickForm">
+  <input type="hidden" name="walkin" value="<%= walkin ? '1' : '0' %>">
+  <div class="form-row">
+    <label class="field">
+      <span><%= t('common.doctor') %></span>
+      <select class="input" name="doctor_id" onchange="document.getElementById('pickForm').submit()">
+        <% doctors.forEach(d => { %>
+          <option value="<%= d.id %>" <%= String(d.id) === String(doctorId) ? 'selected' : '' %>><%= d.full_name_ar %> — <%= d.specialty_ar || '' %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label class="field">
+      <span><%= t('common.date') %></span>
+      <input class="input" type="date" name="date" value="<%= date %>" onchange="document.getElementById('pickForm').submit()">
+    </label>
+  </div>
+</form>
+
+<form method="post" action="/appointments" class="card form-card">
+  <input type="hidden" name="doctor_id" value="<%= doctorId %>">
+  <input type="hidden" name="date" value="<%= date %>">
+  <input type="hidden" name="walkin" value="<%= walkin ? '1' : '0' %>">
+
+  <label class="field">
+    <span><%= t('appt.patient') %></span>
+    <input class="input" id="patientFilter" placeholder="<%= t('patients.search_ph') %>" autocomplete="off">
+    <select class="input" name="patient_id" id="patientSelect" size="8" required>
+      <% patients.forEach(p => { %>
+        <option value="<%= p.id %>"><%= p.full_name %> · <%= p.code %> · <%= p.phone || '' %></option>
+      <% }) %>
+    </select>
+  </label>
+
+  <% if (!walkin) { %>
+    <div class="field">
+      <span><%= t('appt.pick_slot') %></span>
+      <% if (!slots.length) { %>
+        <p class="empty"><%= t('appt.no_schedule') %></p>
+      <% } else { %>
+        <div class="slot-grid">
+          <% slots.forEach(s => { %>
+            <label class="slot <%= s.free ? '' : 'taken' %>">
+              <input type="radio" name="start_time" value="<%= s.time %>"
+                     <%= s.free ? '' : 'disabled' %>
+                     <%= preselect === s.time ? 'checked' : '' %> required>
+              <span class="mono"><%= s.time %></span>
+              <small><%= s.free ? t('appt.free') : t('status.booked') %></small>
+            </label>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <p class="note"><%= t('appt.walkin') %>: <%= t('appt.checked_in') %> + <%= t('appt.queue_no') %></p>
+  <% } %>
+
+  <label class="field">
+    <span><%= t('appt.notes') %> <em><%= t('common.optional') %></em></span>
+    <input class="input" name="notes" maxlength="300">
+  </label>
+
+  <div class="form-actions">
+    <a class="btn ghost" href="/appointments?date=<%= date %>"><%= t('common.cancel') %></a>
+    <button class="btn" type="submit"><%= walkin ? t('appt.walkin') : t('appt.book') %></button>
+  </div>
+</form>
+
+<%- include('partials/bottom') %>

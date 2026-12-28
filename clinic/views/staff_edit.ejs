@@ -1,0 +1,83 @@
+<%- include('partials/top', { subtitle: person.email }) %>
+
+<% if (flash === 'saved') { %><div class="flash ok"><%= t('staff.updated') %></div><% } %>
+<% if (flash === 'pw') { %><div class="flash ok"><%= t('staff.saved_pw') %></div><% } %>
+<% if (err === 'last_owner') { %><div class="flash bad"><%= t('staff.last_owner') %></div><% } %>
+<% if (err === 'pw') { %><div class="flash bad"><%= t('auth.password') %>: 6+</div><% } %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= person.full_name_ar %></h2>
+      <div class="toolbar-actions">
+        <span class="badge role-<%= person.role %>"><%= t('staff.' + person.role) %></span>
+        <span class="badge <%= person.is_active ? 's-done' : 's-no_show' %>"><%= person.is_active ? t('staff.active') : t('staff.inactive') %></span>
+      </div>
+    </header>
+
+    <form method="post" action="/staff/<%= person.id %>" class="mini-grid">
+      <label class="span-2"><span><%= t('common.name') %></span>
+        <input class="input" name="full_name_ar" value="<%= person.full_name_ar %>" required>
+      </label>
+      <label class="span-2"><span><%= t('plat.name_en') %></span>
+        <input class="input" name="full_name_en" dir="ltr" value="<%= person.full_name_en || '' %>">
+      </label>
+      <label><span><%= t('common.role') %></span>
+        <select class="input" name="role">
+          <% roles.forEach(ro => { %>
+            <option value="<%= ro %>" <%= person.role === ro ? 'selected' : '' %>><%= t('staff.' + ro) %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label><span><%= t('common.status') %></span>
+        <select class="input" name="is_active">
+          <option value="1" <%= person.is_active ? 'selected' : '' %>><%= t('staff.active') %></option>
+          <option value="0" <%= person.is_active ? '' : 'selected' %>><%= t('staff.inactive') %></option>
+        </select>
+      </label>
+      <label><span><%= t('staff.specialty') %></span>
+        <input class="input" name="specialty_ar" value="<%= person.specialty_ar || '' %>">
+      </label>
+      <label><span><%= t('staff.specialty') %> (EN)</span>
+        <input class="input" name="specialty_en" dir="ltr" value="<%= person.specialty_en || '' %>">
+      </label>
+      <label><span><%= t('staff.share') %></span>
+        <input class="input" type="number" step="0.5" min="0" max="100" name="share_pct" value="<%= person.share_pct || 0 %>">
+      </label>
+      <label><span><%= t('money.price') %> (<%= t('money.kind.consultation') %>)</span>
+        <input class="input" type="number" step="1" min="0" name="default_fee" value="<%= person.default_fee || 0 %>">
+      </label>
+      <label class="span-2"><span><%= t('common.phone') %></span>
+        <input class="input" name="phone" dir="ltr" value="<%= person.phone || '' %>">
+      </label>
+      <button class="btn span-2" type="submit"><%= t('plat.save') %></button>
+    </form>
+
+    <p class="muted tiny">
+      <%= t('plat.users') %>:
+      <%= t('nav.appointments') %> <span class="mono"><%= stats.appointments %></span> ·
+      <%= t('visit.title') %> <span class="mono"><%= stats.visits %></span> ·
+      <%= t('nav.money') %> <span class="mono"><%= stats.invoices %></span>
+    </p>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('staff.reset') %></h2></header>
+      <form method="post" action="/staff/<%= person.id %>/password" class="mini-grid">
+        <label class="span-2"><span><%= t('auth.password') %></span>
+          <input class="input" type="text" name="password" dir="ltr" minlength="6" required>
+        </label>
+        <button class="btn span-2" type="submit"><%= t('staff.reset') %></button>
+      </form>
+      <p class="muted tiny"><%= t('staff.role_hint') %></p>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2><%= t('common.back') %></h2></header>
+      <a class="btn ghost block" href="/staff"><%= t('staff.title') %></a>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>
