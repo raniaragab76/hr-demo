@@ -641,46 +641,74 @@ async function dispatch({ method, path: p, query, body: reqBody, headers }) {
             if (await db.get('SELECT id FROM companies WHERE name = ?', [companyName]))
                 return json(422, { error: 'يوجد حساب بهذا الاسم بالفعل' });
 
-            const co = await db.run("INSERT INTO companies (name, code_prefix, trial_ends_at) VALUES (?, ?, now() + interval '14 days')", [companyName, 'CO']);
-            const cid = Number(co.lastInsertRowid);
-            const depNames = ['الإدارة', 'الموارد البشرية', 'المبيعات'];
-            const depIds = [];
-            for (const d of depNames) {
-                const r = await db.run('INSERT INTO departments (company_id, name) VALUES (?, ?)', [cid, d]);
-                depIds.push(Number(r.lastInsertRowid));
-            }
-            for (const [n, days] of [['إجازة سنوية', 21], ['إجازة مرضية', 14], ['إجازة عارضة', 3], ['إجازة بدون أجر', 0]])
-                await db.run('INSERT INTO leave_types (company_id, name, annual_days) VALUES (?, ?, ?)', [cid, n, days]);
-            await db.run('INSERT INTO work_schedules (company_id) VALUES (?)', [cid]);
-
-            const samples = [
-                { name: 'محمد أحمد سعيد', title: 'مدير مبيعات', salary: 12000, dep: 2 },
-                { name: 'سارة خالد إبراهيم', title: 'أخصائي موارد بشرية', salary: 9000, dep: 1 },
-                { name: 'عمر حسن علي', title: 'موظف مبيعات', salary: 7500, dep: 2 },
-            ];
-            let i = 0;
-            for (const e of samples) {
-                i += 1;
-                const code = 'CO-' + String(i).padStart(4, '0');
-                const nid = '2990101' + String(cid).padStart(4, '0') + String(i).padStart(2, '0') + '0';
-                await db.run(`INSERT INTO employees (code, company_id, department_id, full_name, national_id, phone, job_title, hire_date, basic_salary, housing_allowance, transport_allowance)
+            let created = null;
+            let newCid = 0;
+            try {
+                created = await (async () => {
+                    const co = await db.run("INSERT INTO companies (name, code_prefix, trial_ends_at) VALUES (?, ?, now() + interval '14 days')", [companyName, 'NEW']);
+                    const cid = Number(co.lastInsertRowid);
+                    newCid = cid;
+                    const prefix = 'C' + String(cid);
+                    await db.run('UPDATE companies SET code_prefix = ? WHERE id = ?', [prefix, cid]);
+                    const depNames = ['الإدارة', 'الموارد البشرية', 'المبيعات'];
+                    const depIds = [];
+                    for (const d of depNames) {
+                        const r = await db.run('INSERT INTO departments (company_id, name) VALUES (?, ?)', [cid, d]);
+                        depIds.push(Number(r.lastInsertRowid));
+                    }
+                    for (const [n, days] of [['إجازة سنوية', 21], ['إجازة مرضية', 14], ['إجازة عارضة', 3], ['إجازة بدون أجر', 0]])
+                        await db.run('INSERT INTO leave_types (company_id, name, annual_days) VALUES (?, ?, ?)', [cid, n, days]);
+                    await db.run('INSERT INTO work_schedules (company_id) VALUES (?)', [cid]);
+                    const samples = [
+                        { name: 'محمد أحمد سعيد', title: 'مدير مبيعات', salary: 12000, dep: 2 },
+                        { name: 'سارة خالد إبراهيم', title: 'أخصائي موارد بشرية', salary: 9000, dep: 1 },
+                        { name: 'عمر حسن علي', title: 'موظف مبيعات', salary: 7500, dep: 2 },
+                    ];
+                    let i = 0;
+                    for (const e of samples) {
+                        i += 1;
+                        const code = prefix + '-' + String(i).padStart(4, '0');
+                        const nid = '2990101' + String(cid).padStart(4, '0') + String(i).padStart(2, '0') + '0';
+                        await db.run(`INSERT INTO employees (code, company_id, department_id, full_name, national_id, phone, job_title, hire_date, basic_salary, housing_allowance, transport_allowance)
                     VALUES (?,?,?,?,?,?,?, CURRENT_DATE - INTERVAL '400 days', ?, ?, ?)`,
-                    [code, cid, depIds[e.dep], e.name, nid, '0100000' + String(1000 + cid * 10 + i), e.title, e.salary, Math.round(e.salary * 0.1), 600]);
+                            [code, cid, depIds[e.dep], e.name, nid, '0100000' + String(1000 + cid * 10 + i), e.title, e.salary, Math.round(e.salary * 0.1), 600]);
+                    }
+                    const ins = await db.run("INSERT INTO users (username, password_hash, full_name, role, company_id, lang, theme) VALUES (?,?,?,?,?,'ar','theme-clean')",
+                        [username, hashPassword(password), fullName, 'hr_admin', cid]);
+                    const userId = Number(ins.lastInsertRowid);
+                    const tok = crypto.randomBytes(32).toString('hex');
+                    await db.run("INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?, now() + interval '7 days')", [tok, userId]);
+                    return { cid, token: tok, userId, count: samples.length };
+                })();
             }
-
-            const ins = await db.run("INSERT INTO users (username, password_hash, full_name, role, company_id, lang, theme) VALUES (?,?,?,?,?,'ar','theme-clean')",
-                [username, hashPassword(password), fullName, 'hr_admin', cid]);
-            const fresh = await db.get('SELECT * FROM users WHERE id = ?', [Number(ins.lastInsertRowid)]);
-            const token = crypto.randomBytes(32).toString('hex');
-            await db.run("INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?, now() + interval '7 days')", [token, fresh.id]);
-            await audit(fresh, 'signup', 'company', cid, companyName);
-            const co2 = await db.get('SELECT trial_ends_at FROM companies WHERE id = ?', [cid]);
+            catch (err) {
+                console.error('signup failed', err && err.message);
+                if (newCid) {
+                    try {
+                        await db.run('DELETE FROM employees WHERE company_id = ?', [newCid]);
+                        await db.run('DELETE FROM leave_types WHERE company_id = ?', [newCid]);
+                        await db.run('DELETE FROM departments WHERE company_id = ?', [newCid]);
+                        await db.run('DELETE FROM work_schedules WHERE company_id = ?', [newCid]);
+                        await db.run('DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE company_id = ?)', [newCid]);
+                        await db.run('DELETE FROM users WHERE company_id = ?', [newCid]);
+                        await db.run('DELETE FROM companies WHERE id = ?', [newCid]);
+                    }
+                    catch (cleanupErr) {
+                        console.error('signup cleanup failed', cleanupErr && cleanupErr.message);
+                    }
+                }
+                return json(500, { error: 'تعذر إنشاء الحساب، حاول مرة أخرى' });
+            }
+            const fresh = await db.get('SELECT * FROM users WHERE id = ?', [created.userId]);
+            const token = created.token;
+            await audit(fresh, 'signup', 'company', created.cid, companyName);
+            const co2 = await db.get('SELECT trial_ends_at FROM companies WHERE id = ?', [created.cid]);
             return json(201, {
                 token,
                 user: { id: fresh.id, username: fresh.username, full_name: fresh.full_name, role: fresh.role,
                     company_id: fresh.company_id, employee_id: null, lang: fresh.lang, theme: fresh.theme,
                     must_change: false, company_name: companyName, is_demo: false, max_employees: null,
-                    employee_count: samples.length, trial_ends_at: co2 ? co2.trial_ends_at : null },
+                    employee_count: created.count, trial_ends_at: co2 ? co2.trial_ends_at : null },
             });
         }
 
