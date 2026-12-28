@@ -583,7 +583,7 @@ async function dispatch({ method, path: p, query, body: reqBody, headers }) {
            scope null means "no company filter"; otherwise every query is pinned to it. */
         const bearer = String((headers && (headers.authorization || headers.Authorization)) || '').replace(/^Bearer\s+/i, '');
         const token = bearer || (reqBody && reqBody.token) || u.searchParams.get('token');
-        const isPublic = p === '/api/health' || p === '/api/auth/login';
+        const isPublic = p === '/api/health' || p === '/api/auth/login' || (p === '/api/signup' && method === 'POST');
         const user = isPublic ? null : await sessionUser(token);
         if (!isPublic && !user)
             return json(401, { error: 'مش مسجل دخول', need_login: true });
@@ -591,6 +591,12 @@ async function dispatch({ method, path: p, query, body: reqBody, headers }) {
         const isOwner = !!user && user.role === 'owner';
         const canSeeSalary = !user || user.role === 'owner' || user.role === 'hr_admin';
         const pinCompany = (v) => (scope !== null ? scope : (v ? Number(v) : null));
+        /* trial tenants: after the trial end date the account still reads, but cannot write */
+        if (user && !isOwner && scope !== null && method !== 'GET') {
+            const trial = await db.get('SELECT trial_ends_at FROM companies WHERE id = ?', [Number(scope)]);
+            if (trial && trial.trial_ends_at && new Date(trial.trial_ends_at).getTime() < Date.now())
+                return json(403, { error: 'انتهت فترة التجربة المجانية. للاستمرار في الإضافة والتعديل فعّل النسخة الكاملة.', trial_expired: true });
+        }
         if (p === '/api/health')
             return json(200, { ok: true, time: new Date().toISOString() });
         /* ---------- auth ---------- */
@@ -617,6 +623,67 @@ async function dispatch({ method, path: p, query, body: reqBody, headers }) {
                     theme: user.theme, must_change: user.must_change }),
             });
         }
+        /* ---------- public sign-up: a company of its own, seeded, on a 14-day trial ---------- */
+        if (p === '/api/signup' && method === 'POST') {
+            const b = reqBody || {};
+            const companyName = str(b.company_name).trim();
+            const username = str(b.username).trim().toLowerCase();
+            const password = str(b.password);
+            const fullName = str(b.full_name).trim() || companyName;
+            if (!companyName || !username || !password)
+                return json(422, { error: 'اكتب اسم الشركة واسم المستخدم وكلمة السر' });
+            if (password.length < 8)
+                return json(422, { error: 'كلمة السر يجب أن تكون 8 أحرف على الأقل' });
+            if (!/^[a-z0-9._-]{3,32}$/.test(username))
+                return json(422, { error: 'اسم المستخدم بحروف إنجليزية وأرقام فقط، من 3 إلى 32 حرفًا' });
+            if (await db.get('SELECT id FROM users WHERE lower(username) = ?', [username]))
+                return json(422, { error: 'اسم المستخدم مستخدم بالفعل، اختر غيره' });
+            if (await db.get('SELECT id FROM companies WHERE name = ?', [companyName]))
+                return json(422, { error: 'يوجد حساب بهذا الاسم بالفعل' });
+
+            const co = await db.run("INSERT INTO companies (name, code_prefix, trial_ends_at) VALUES (?, ?, now() + interval '14 days')", [companyName, 'CO']);
+            const cid = Number(co.lastInsertRowid);
+            const depNames = ['الإدارة', 'الموارد البشرية', 'المبيعات'];
+            const depIds = [];
+            for (const d of depNames) {
+                const r = await db.run('INSERT INTO departments (company_id, name) VALUES (?, ?)', [cid, d]);
+                depIds.push(Number(r.lastInsertRowid));
+            }
+            for (const [n, days] of [['إجازة سنوية', 21], ['إجازة مرضية', 14], ['إجازة عارضة', 3], ['إجازة بدون أجر', 0]])
+                await db.run('INSERT INTO leave_types (company_id, name, annual_days) VALUES (?, ?, ?)', [cid, n, days]);
+            await db.run('INSERT INTO work_schedules (company_id) VALUES (?)', [cid]);
+
+            const samples = [
+                { name: 'محمد أحمد سعيد', title: 'مدير مبيعات', salary: 12000, dep: 2 },
+                { name: 'سارة خالد إبراهيم', title: 'أخصائي موارد بشرية', salary: 9000, dep: 1 },
+                { name: 'عمر حسن علي', title: 'موظف مبيعات', salary: 7500, dep: 2 },
+            ];
+            let i = 0;
+            for (const e of samples) {
+                i += 1;
+                const code = 'CO-' + String(i).padStart(4, '0');
+                const nid = '2990101' + String(cid).padStart(4, '0') + String(i).padStart(2, '0') + '0';
+                await db.run(`INSERT INTO employees (code, company_id, department_id, full_name, national_id, phone, job_title, hire_date, basic_salary, housing_allowance, transport_allowance)
+                    VALUES (?,?,?,?,?,?,?, CURRENT_DATE - INTERVAL '400 days', ?, ?, ?)`,
+                    [code, cid, depIds[e.dep], e.name, nid, '0100000' + String(1000 + cid * 10 + i), e.title, e.salary, Math.round(e.salary * 0.1), 600]);
+            }
+
+            const ins = await db.run("INSERT INTO users (username, password_hash, full_name, role, company_id, lang, theme) VALUES (?,?,?,?,?,'ar','theme-clean')",
+                [username, hashPassword(password), fullName, 'hr_admin', cid]);
+            const fresh = await db.get('SELECT * FROM users WHERE id = ?', [Number(ins.lastInsertRowid)]);
+            const token = crypto.randomBytes(32).toString('hex');
+            await db.run("INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?, now() + interval '7 days')", [token, fresh.id]);
+            await audit(fresh, 'signup', 'company', cid, companyName);
+            const co2 = await db.get('SELECT trial_ends_at FROM companies WHERE id = ?', [cid]);
+            return json(201, {
+                token,
+                user: { id: fresh.id, username: fresh.username, full_name: fresh.full_name, role: fresh.role,
+                    company_id: fresh.company_id, employee_id: null, lang: fresh.lang, theme: fresh.theme,
+                    must_change: false, company_name: companyName, is_demo: false, max_employees: null,
+                    employee_count: samples.length, trial_ends_at: co2 ? co2.trial_ends_at : null },
+            });
+        }
+
         if (p === '/api/auth/me' && method === 'GET') {
             if (!user)
                 return json(401, { error: 'سجل الدخول من جديد' });

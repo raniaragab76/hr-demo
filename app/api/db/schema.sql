@@ -223,3 +223,6 @@ CREATE TABLE IF NOT EXISTS payroll_closes (
 -- ---------- demo tenants: a company that can be handed to a prospect, capped ----------
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS max_employees integer;
+
+-- ---------- self sign-up: 14-day trial per company ----------
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS trial_ends_at timestamptz;
