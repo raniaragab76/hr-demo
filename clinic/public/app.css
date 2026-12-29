@@ -540,3 +540,7 @@ input[type="color"].input { padding: 3px; max-width: 84px; height: 42px; cursor:
 /* prescription sheet: allowed / forbidden lines */
 .rx-guidance { margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafb; }
 .rx-guidance p { margin: 2px 0; font-size: 13px; }
+
+/* prescription rows: the medicine name needs room and its own direction */
+.rx-table input[name="drug_name"] { min-width: 200px; direction: ltr; text-align: start; }
+.rx-table td:first-child { min-width: 210px; }
