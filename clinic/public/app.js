@@ -74,22 +74,21 @@
   }
 
   // ---- prescription rows ----
-  const table = document.getElementById('rxTable');
+  const rxRows = document.getElementById('rxRows');
   const addBtn = document.getElementById('rxAdd');
-  if (table && addBtn) {
-    const body = table.querySelector('tbody');
+  if (rxRows && addBtn) {
     addBtn.addEventListener('click', () => {
-      const first = body.querySelector('.rx-row');
+      const first = rxRows.querySelector('.rx-row');
       if (!first) return;
       const clone = first.cloneNode(true);
       clone.querySelectorAll('input').forEach((i) => { i.value = ''; });
-      body.appendChild(clone);
+      rxRows.appendChild(clone);
       const input = clone.querySelector('input[name="drug_name"]');
       if (input) input.focus();
     });
-    body.addEventListener('click', (e) => {
+    rxRows.addEventListener('click', (e) => {
       if (!e.target.classList.contains('rx-del')) return;
-      const rows = body.querySelectorAll('.rx-row');
+      const rows = rxRows.querySelectorAll('.rx-row');
       if (rows.length === 1) {
         rows[0].querySelectorAll('input').forEach((i) => { i.value = ''; });
         return;

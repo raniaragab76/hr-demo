@@ -303,8 +303,13 @@ details.inline-form > summary::-webkit-details-marker { display: none; }
 .visit-head p { margin: 2px 0 0; }
 .visit-vitals { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .visit-vitals strong { color: var(--ink); }
-.rx-table td { padding: 4px 4px; }
-.rx-table .input { padding: 7px 9px; font-size: 13px; }
+.rx-rows { display: flex; flex-direction: column; gap: 9px; }
+.rx-row { border: 1px solid var(--line); border-radius: 11px; padding: 9px; background: #fbfdfe; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.rx-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rx-top .input { flex: 1 1 auto; min-width: 0; padding: 7px 9px; font-size: 13px; }
+.rx-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rx-fields .input { width: 100%; min-width: 0; padding: 7px 8px; font-size: 12.5px; }
+.rx-del { flex: 0 0 auto; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 13px; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; text-align: end; }
@@ -541,14 +546,5 @@ input[type="color"].input { padding: 3px; max-width: 84px; height: 42px; cursor:
 .rx-guidance { margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafb; }
 .rx-guidance p { margin: 2px 0; font-size: 13px; }
 
-/* prescription rows: the medicine name needs room and its own direction */
-.rx-table input[name="drug_name"] { min-width: 200px; direction: ltr; text-align: start; }
-.rx-table td:first-child { min-width: 210px; }
-
-/* the prescription table has to fit the narrow card: compact fields, no sideways scroll */
-.rx-card { overflow-x: auto; }
-.rx-table { min-width: 0; }
-.rx-table th, .rx-table td { padding: 6px 4px; }
-.rx-table .input { padding: 8px 8px; font-size: 12.5px; }
-.rx-table input[name="drug_name"] { min-width: 120px; width: 100%; }
-.rx-table input[name="dose"], .rx-table input[name="frequency"], .rx-table input[name="duration"] { min-width: 0; width: 100%; }
+/* prescription rows: stacked cards so they fit the narrow visit card */
+.rx-rows .rx-top .input[name="drug_name"] { direction: ltr; text-align: start; }

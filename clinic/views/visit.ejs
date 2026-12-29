@@ -90,41 +90,38 @@
       <datalist id="drugList">
         <% drugs.forEach(d => { %><option value="<%= d.name_ar %>"><%= d.name_en %> · <%= d.strength || '' %></option><% }) %>
       </datalist>
-      <table class="table rx-table" id="rxTable">
-        <thead>
-          <tr>
-            <th><%= t('rx.drug') %></th>
-            <th><%= t('rx.dose') %></th>
-            <th><%= t('rx.frequency') %></th>
-            <th><%= t('rx.duration') %></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <%
-            const rxRows = items.length
-              ? items.map(i => ({ name: i.drug_name, dose: i.dose, frequency: i.frequency, duration: i.duration }))
-              : (suggested || []);
-          %>
-          <% if (rxRows.length) { rxRows.forEach(r => { %>
-            <tr class="rx-row">
-              <td><input class="input" name="drug_name" list="drugList" value="<%= r.name %>" required></td>
-              <td><input class="input" name="dose" value="<%= r.dose || '' %>" placeholder="1 قرص"></td>
-              <td><input class="input" name="frequency" value="<%= r.frequency || '' %>" placeholder="مرتين يوميًا"></td>
-              <td><input class="input" name="duration" value="<%= r.duration || '' %>" placeholder="5 أيام"></td>
-              <td><button class="btn ghost xs rx-del" type="button">✕</button></td>
-            </tr>
-          <% }) } else { %>
-            <tr class="rx-row">
-              <td><input class="input" name="drug_name" list="drugList" required></td>
-              <td><input class="input" name="dose" placeholder="1 قرص"></td>
-              <td><input class="input" name="frequency" placeholder="مرتين يوميًا"></td>
-              <td><input class="input" name="duration" placeholder="5 أيام"></td>
-              <td><button class="btn ghost xs rx-del" type="button">✕</button></td>
-            </tr>
-          <% } %>
-        </tbody>
-      </table>
+      <%
+        const rxRows = items.length
+          ? items.map(i => ({ name: i.drug_name, dose: i.dose, frequency: i.frequency, duration: i.duration }))
+          : (suggested || []);
+      %>
+      <div class="rx-rows" id="rxRows">
+        <% if (rxRows.length) { rxRows.forEach(r => { %>
+          <div class="rx-row">
+            <div class="rx-top">
+              <input class="input" name="drug_name" list="drugList" value="<%= r.name %>" placeholder="<%= t('rx.drug') %>" required>
+              <button class="btn ghost xs rx-del" type="button">✕</button>
+            </div>
+            <div class="rx-fields">
+              <input class="input" name="dose" value="<%= r.dose || '' %>" placeholder="<%= t('rx.dose') %>">
+              <input class="input" name="frequency" value="<%= r.frequency || '' %>" placeholder="<%= t('rx.frequency') %>">
+              <input class="input" name="duration" value="<%= r.duration || '' %>" placeholder="<%= t('rx.duration') %>">
+            </div>
+          </div>
+        <% }) } else { %>
+          <div class="rx-row">
+            <div class="rx-top">
+              <input class="input" name="drug_name" list="drugList" placeholder="<%= t('rx.drug') %>" required>
+              <button class="btn ghost xs rx-del" type="button">✕</button>
+            </div>
+            <div class="rx-fields">
+              <input class="input" name="dose" placeholder="<%= t('rx.dose') %>">
+              <input class="input" name="frequency" placeholder="<%= t('rx.frequency') %>">
+              <input class="input" name="duration" placeholder="<%= t('rx.duration') %>">
+            </div>
+          </div>
+        <% } %>
+      </div>
       <div class="form-actions between">
         <button class="btn ghost sm" type="button" id="rxAdd"><%- include('partials/icon', { name: 'plus' }) %><%= t('rx.add_line') %></button>
         <button class="btn" type="submit"><%= t('common.save') %></button>
