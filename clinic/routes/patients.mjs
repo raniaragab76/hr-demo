@@ -231,8 +231,18 @@ r.get('/visits/:id', requirePerm('patients.view'), async (req, res, next) => {
     const allergies = await many(req.db, 'select * from allergies where patient_id = $1 order by noted_at desc', [visit.patient_id]);
     const vitals = await many(req.db, 'select * from vitals where patient_id = $1 order by measured_at desc limit 3', [visit.patient_id]);
     const drugs = await many(req.db, 'select id, name_ar, name_en, form, strength from drugs where is_active order by name_ar');
+    const diseases = await many(req.db, 'select id, name_ar, name_en from diseases where is_active order by sort, name_ar');
+    const pickedId = String(req.query.disease || '') || null;
+    const picked = pickedId ? await one(req.db, 'select * from diseases where id = $1', [pickedId]) : null;
+    let suggested = [];
+    if (picked && (!rx || items.length === 0)) {
+      suggested = await many(req.db, `
+        select drug_name as name, dose, frequency, duration, route, notes
+        from disease_drugs where disease_id = $1 order by position, drug_name`, [picked.id]);
+    }
     res.render('visit', {
       title: req.t('visit.title'), page: 'patients', visit, rx, items, allergies, vitals, drugs,
+      diseases, picked, suggested,
       flash: req.query.ok || null
     });
   } catch (e) { next(e); }
@@ -263,14 +273,16 @@ r.post('/visits/:id/prescription', requirePerm('prescriptions.write'), async (re
       notes: String([].concat(req.body.line_notes || [])[i] || '')
     })).filter((x) => x.name);
 
+    const diseaseId = String(req.body.disease_id || '') || null;
     let rx = await one(req.db, 'select * from prescriptions where visit_id = $1 order by issued_at desc limit 1', [visit.id]);
     if (!rx) {
       rx = await one(req.db, `
-        insert into prescriptions (tenant_id, patient_id, visit_id, doctor_id, created_by)
-        values (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4) returning *`,
-        [visit.patient_id, visit.id, visit.doctor_id || req.user.id, req.user.id]);
+        insert into prescriptions (tenant_id, patient_id, visit_id, doctor_id, created_by, disease_id)
+        values (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4, $5) returning *`,
+        [visit.patient_id, visit.id, visit.doctor_id || req.user.id, req.user.id, diseaseId]);
     } else {
       await req.db.query('delete from prescription_items where prescription_id = $1', [rx.id]);
+      await req.db.query('update prescriptions set disease_id = $2 where id = $1', [rx.id, diseaseId]);
     }
     let pos = 0;
     for (const k of keep) {
@@ -289,9 +301,14 @@ r.get('/prescriptions/:id/print', requirePerm('patients.view'), async (req, res,
   try {
     const rx = await one(req.db, `
       select pr.*, p.full_name as patient_name, p.code as patient_code, p.gender, p.birth_date, p.phone,
-             u.full_name_ar as doctor_name, u.specialty_ar, v.code as visit_code, v.diagnosis
+             u.full_name_ar as doctor_name, u.specialty_ar, v.code as visit_code, v.diagnosis,
+             s.name_ar as specialty_name, s.name_en as specialty_name_en,
+             d.name_ar as disease_name, d.name_en as disease_name_en, d.allowed, d.forbidden
       from prescriptions pr join patients p on p.id = pr.patient_id
-      left join users u on u.id = pr.doctor_id left join visits v on v.id = pr.visit_id
+      left join users u on u.id = pr.doctor_id
+      left join specialties s on s.id = u.specialty_id
+      left join visits v on v.id = pr.visit_id
+      left join diseases d on d.id = pr.disease_id
       where pr.id = $1`, [req.params.id]);
     if (!rx) return res.status(404).render('error', { title: req.t('errors.notfound'), message: req.t('errors.notfound') });
     const items = await many(req.db, 'select * from prescription_items where prescription_id = $1 order by position', [rx.id]);
@@ -313,3 +330,13 @@ r.get('/api/drugs', requirePerm('patients.view'), async (req, res, next) => {
 });
 
 export default r;
+
+// --- suggested medicines for one disease ---
+r.get('/api/diseases/:id/drugs', requirePerm('patients.view'), async (req, res, next) => {
+  try {
+    const rows = await many(req.db, `
+      select drug_name as name, dose, frequency, duration, route, notes
+      from disease_drugs where disease_id = $1 order by position, drug_name`, [req.params.id]);
+    res.json({ items: rows });
+  } catch (e) { next(e); }
+});

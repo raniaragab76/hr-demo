@@ -59,6 +59,42 @@
       </dl>
     </section>
     <section class="card">
+      <header class="card-head"><h2><%= t('spec.title') %></h2></header>
+      <p class="muted tiny"><%= t('spec.sub') %></p>
+      <% if (specialties && specialties.length) { %>
+        <table class="table dense">
+          <tbody>
+            <% specialties.forEach(sp => { %>
+              <tr>
+                <td>
+                  <form method="post" action="/settings/specialties/<%= sp.id %>" class="inline-form">
+                    <input class="input" name="name_ar" value="<%= sp.name_ar %>" style="max-width:150px">
+                    <input class="input" name="name_en" value="<%= sp.name_en || '' %>" dir="ltr" style="max-width:130px">
+                    <input type="hidden" name="is_active" value="<%= sp.is_active ? '1' : '0' %>">
+                    <button class="btn ghost xs" type="submit"><%= t('common.save') %></button>
+                  </form>
+                </td>
+                <td class="tiny muted"><%= sp.is_active ? '' : '—' %></td>
+                <td>
+                  <form method="post" action="/settings/specialties/<%= sp.id %>/delete">
+                    <button class="btn ghost xs" type="submit">✕</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p class="empty"><%= t('spec.add') %></p>
+      <% } %>
+      <form method="post" action="/settings/specialties" class="mini-grid" style="margin-top:12px">
+        <label><span><%= t('spec.name') %></span><input class="input" name="name_ar" required></label>
+        <label><span>EN</span><input class="input" name="name_en" dir="ltr"></label>
+        <button class="btn span-2" type="submit"><%= t('spec.add') %></button>
+      </form>
+    </section>
+
+    <section class="card">
       <header class="card-head"><h2><%= t('settings.branch') %></h2></header>
       <ul class="branch-list">
         <% branches.forEach(b => { %>

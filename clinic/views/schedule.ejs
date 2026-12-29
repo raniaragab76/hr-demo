@@ -9,6 +9,9 @@
             <div class="avatar sm"><%= d.full_name_ar.trim().charAt(0) %></div>
             <div><h2><%= d.full_name_ar %></h2><span class="muted tiny"><%= d.specialty_ar || '' %></span></div>
           </div>
+          <% if (can('appointments.create')) { %>
+            <a class="btn sm" href="/appointments/new?doctor_id=<%= d.id %>"><%= t('sched.book') %></a>
+          <% } %>
         </header>
         <% if (!mine.length) { %>
           <p class="empty"><%= t('schedule.none') %></p>

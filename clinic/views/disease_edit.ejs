@@ -1,0 +1,87 @@
+<%- include('partials/top', { subtitle: disease.name_ar }) %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('dis.drugs') %></h2>
+      <span class="badge s-done"><%= items.length %></span>
+    </header>
+
+    <% if (!items.length) { %>
+      <p class="empty"><%= t('dis.no_drugs') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('dis.drug') %></th>
+            <th><%= t('dis.dose') %></th>
+            <th><%= t('dis.freq') %></th>
+            <th><%= t('dis.dur') %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.forEach(i => { %>
+            <tr>
+              <td><strong><%= i.drug_name %></strong><% if (i.notes) { %> <span class="muted tiny"><%= i.notes %></span><% } %></td>
+              <td><%= i.dose || '—' %></td>
+              <td><%= i.frequency || '—' %></td>
+              <td><%= i.duration || '—' %></td>
+              <td>
+                <form method="post" action="/diseases/<%= disease.id %>/drugs/<%= i.id %>/delete">
+                  <button class="btn ghost xs" type="submit">✕</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+
+    <h3 style="margin-top:18px"><%= t('dis.add_drug') %></h3>
+    <form method="post" action="/diseases/<%= disease.id %>/drugs" class="mini-grid">
+      <label class="span-2"><span><%= t('dis.drug') %></span>
+        <select class="input" name="drug_id">
+          <option value="">—</option>
+          <% drugs.forEach(dr => { %>
+            <option value="<%= dr.id %>"><%= dr.name_ar %><%= dr.name_en ? ' — ' + dr.name_en : '' %><%= dr.strength ? ' · ' + dr.strength : '' %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label><span><%= t('dis.dose') %></span><input class="input" name="dose" placeholder="10 مجم"></label>
+      <label><span><%= t('dis.freq') %></span><input class="input" name="frequency" placeholder="مرة يوميًا"></label>
+      <label><span><%= t('dis.dur') %></span><input class="input" name="duration" placeholder="٣٠ يومًا"></label>
+      <label><span><%= t('dis.drug') %> (نص حر)</span><input class="input" name="drug_name" placeholder="أو اكتب اسم الدواء"></label>
+      <button class="btn span-2" type="submit"><%= t('dis.add_drug') %></button>
+    </form>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= disease.name_ar %></h2></header>
+      <form method="post" action="/diseases/<%= disease.id %>" class="mini-grid">
+        <label class="span-2"><span><%= t('dis.name') %></span>
+          <input class="input" name="name_ar" value="<%= disease.name_ar %>" required></label>
+        <label class="span-2"><span>EN</span>
+          <input class="input" name="name_en" dir="ltr" value="<%= disease.name_en || '' %>"></label>
+        <label class="span-2"><span><%= t('dis.allowed') %></span>
+          <input class="input" name="allowed" value="<%= disease.allowed || '' %>"></label>
+        <label class="span-2"><span><%= t('dis.forbidden') %></span>
+          <input class="input" name="forbidden" value="<%= disease.forbidden || '' %>"></label>
+        <label><span>الترتيب</span><input class="input" type="number" name="sort" value="<%= disease.sort %>"></label>
+        <label><span>مفعّل</span>
+          <select class="input" name="is_active">
+            <option value="1" <%= disease.is_active ? 'selected' : '' %>>نعم</option>
+            <option value="0" <%= disease.is_active ? '' : 'selected' %>>لا</option>
+          </select>
+        </label>
+        <button class="btn span-2" type="submit"><%= t('common.save') %></button>
+      </form>
+      <form method="post" action="/diseases/<%= disease.id %>/delete" style="margin-top:10px">
+        <button class="btn ghost sm" type="submit"><%= t('common.delete') %></button>
+      </form>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

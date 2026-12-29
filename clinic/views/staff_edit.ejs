@@ -35,11 +35,13 @@
           <option value="0" <%= person.is_active ? '' : 'selected' %>><%= t('staff.inactive') %></option>
         </select>
       </label>
-      <label><span><%= t('staff.specialty') %></span>
-        <input class="input" name="specialty_ar" value="<%= person.specialty_ar || '' %>">
-      </label>
-      <label><span><%= t('staff.specialty') %> (EN)</span>
-        <input class="input" name="specialty_en" dir="ltr" value="<%= person.specialty_en || '' %>">
+      <label class="span-2"><span><%= t('staff.specialty') %></span>
+        <select class="input" name="specialty_id">
+          <option value="">—</option>
+          <% (specialties || []).forEach(sp => { %>
+            <option value="<%= sp.id %>" <%= person.specialty_id === sp.id ? 'selected' : '' %>><%= sp.name_ar %><%= sp.name_en ? ' — ' + sp.name_en : '' %></option>
+          <% }) %>
+        </select>
       </label>
       <label><span><%= t('staff.share') %></span>
         <input class="input" type="number" step="0.5" min="0" max="100" name="share_pct" value="<%= person.share_pct || 0 %>">

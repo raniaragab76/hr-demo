@@ -20,7 +20,7 @@
       </div>
       <div class="rx-doctor">
         <strong><%= rx.doctor_name || '' %></strong>
-        <span><%= rx.specialty_ar || '' %></span>
+        <span><%= rx.specialty_name || rx.specialty_ar || '' %></span>
         <span class="tiny"><%= fmtDate(rx.issued_at) %></span>
       </div>
     </header>
@@ -32,8 +32,8 @@
       <div><span><%= t('common.date') %></span><strong><%= fmtDate(rx.issued_at) %></strong></div>
     </section>
 
-    <% if (rx.diagnosis) { %>
-      <p class="rx-dx"><strong><%= t('visit.diagnosis') %>:</strong> <%= rx.diagnosis %></p>
+    <% if (rx.disease_name || rx.diagnosis) { %>
+      <p class="rx-dx"><strong><%= t('rx.disease') %>:</strong> <%= rx.disease_name || rx.diagnosis %></p>
     <% } %>
 
     <div class="rx-symbol">R</div>
@@ -54,6 +54,17 @@
         <% }) %>
       </tbody>
     </table>
+
+    <% if (rx.allowed || rx.forbidden) { %>
+      <section class="rx-guidance">
+        <% if (rx.allowed) { %>
+          <p><strong><%= t('rx.allowed') %>:</strong> <%= rx.allowed %></p>
+        <% } %>
+        <% if (rx.forbidden) { %>
+          <p><strong><%= t('rx.forbidden') %>:</strong> <%= rx.forbidden %></p>
+        <% } %>
+      </section>
+    <% } %>
 
     <% if (rx.notes) { %><p class="rx-notes"><%= rx.notes %></p><% } %>
 

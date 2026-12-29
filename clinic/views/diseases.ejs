@@ -1,0 +1,58 @@
+<%- include('partials/top', { subtitle: t('dis.sub') }) %>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2><%= t('dis.title') %></h2>
+      <span class="badge s-done"><%= diseases.length %></span>
+    </header>
+    <% if (!diseases.length) { %>
+      <p class="empty"><%= t('dis.add') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('dis.name') %></th>
+            <th><%= t('dis.drugs') %></th>
+            <th><%= t('dis.allowed') %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% diseases.forEach(d => { %>
+            <tr>
+              <td>
+                <strong><%= d.name_ar %></strong>
+                <% if (d.name_en) { %><span class="muted tiny" dir="ltr"> · <%= d.name_en %></span><% } %>
+                <% if (!d.is_active) { %><span class="badge s-cancelled tiny">—</span><% } %>
+              </td>
+              <td class="mono"><%= d.drugs %></td>
+              <td class="tiny muted"><%= (d.allowed || '').slice(0, 60) %><%= (d.allowed || '').length > 60 ? '…' : '' %></td>
+              <td><a class="btn ghost xs" href="/diseases/<%= d.id %>"><%= t('common.edit') %></a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="side-col">
+    <section class="card">
+      <header class="card-head"><h2><%= t('dis.add') %></h2></header>
+      <form method="post" action="/diseases" class="mini-grid">
+        <label class="span-2"><span><%= t('dis.name') %></span>
+          <input class="input" name="name_ar" required placeholder="ارتفاع الكوليسترول"></label>
+        <label class="span-2"><span>EN</span>
+          <input class="input" name="name_en" dir="ltr" placeholder="Hypercholesterolemia"></label>
+        <label class="span-2"><span><%= t('dis.allowed') %></span>
+          <input class="input" name="allowed" placeholder="دهون مشبعة قليلة، مشي يومي"></label>
+        <label class="span-2"><span><%= t('dis.forbidden') %></span>
+          <input class="input" name="forbidden" placeholder="المقليات، السكريات"></label>
+        <button class="btn span-2" type="submit"><%= t('dis.add') %></button>
+      </form>
+      <p class="muted tiny">بعد الحفظ تفتح صفحة المرض لتضيف له الأدوية المقترحة.</p>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

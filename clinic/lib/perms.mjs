@@ -5,7 +5,8 @@ const PERMS = {
     'dashboard.view', 'appointments.view', 'appointments.create', 'appointments.move',
     'appointments.status', 'queue.view', 'queue.act', 'patients.view', 'patients.create',
     'patients.edit', 'visits.create', 'visits.edit', 'vitals.write', 'allergies.write',
-    'attachments.write', 'prescriptions.write', 'schedule.view', 'screen.view', 'earnings.self'
+    'attachments.write', 'prescriptions.write', 'schedule.view', 'screen.view', 'earnings.self',
+    'diseases.view'
   ],
   reception: [
     'dashboard.view', 'appointments.view', 'appointments.create', 'appointments.move',
@@ -40,7 +41,7 @@ export function can(user, perm) {
 
 // Human-readable description of a permission, used by the roles matrix on /staff.
 export const PERM_LABELS = {
-  'dashboard.view': 'لوحة اليوم', 'appointments.view': 'عرض المواعيد',
+  'dashboard.view': 'لوحة اليوم', 'diseases.view': 'كتالوج الأمراض', 'appointments.view': 'عرض المواعيد',
   'appointments.create': 'حجز موعد', 'appointments.move': 'تحريك موعد',
   'appointments.status': 'تغيير حالة الموعد', 'appointments.cancel': 'إلغاء موعد',
   'queue.view': 'عرض الطابور', 'queue.act': 'نداء المريض', 'screen.view': 'شاشة الانتظار',

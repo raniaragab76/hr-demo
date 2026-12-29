@@ -66,7 +66,27 @@
       <% } %>
     </header>
 
+    <form method="get" action="/visits/<%= visit.id %>" class="mini-grid" style="margin-bottom:14px">
+      <label class="span-2"><span><%= t('visit.disease') %></span>
+        <select class="input" name="disease" onchange="this.form.submit()">
+          <option value=""><%= t('visit.pick_disease') %></option>
+          <% diseases.forEach(d => { %>
+            <option value="<%= d.id %>" <%= picked && picked.id === d.id ? 'selected' : '' %>><%= d.name_ar %><%= d.name_en ? ' — ' + d.name_en : '' %></option>
+          <% }) %>
+        </select>
+      </label>
+    </form>
+
+    <% if (picked) { %>
+      <div class="flash ok" style="margin-bottom:12px">
+        <strong><%= picked.name_ar %></strong>
+        <% if (picked.allowed) { %> · <span class="muted"><%= t('dis.allowed') %>:</span> <%= picked.allowed %><% } %>
+        <% if (picked.forbidden) { %> · <span class="muted"><%= t('dis.forbidden') %>:</span> <%= picked.forbidden %><% } %>
+      </div>
+    <% } %>
+
     <form method="post" action="/visits/<%= visit.id %>/prescription" id="rxForm">
+      <input type="hidden" name="disease_id" value="<%= picked ? picked.id : (rx && rx.disease_id ? rx.disease_id : '') %>">
       <datalist id="drugList">
         <% drugs.forEach(d => { %><option value="<%= d.name_ar %>"><%= d.name_en %> · <%= d.strength || '' %></option><% }) %>
       </datalist>
@@ -81,12 +101,17 @@
           </tr>
         </thead>
         <tbody>
-          <% if (items.length) { items.forEach(i => { %>
+          <%
+            const rxRows = items.length
+              ? items.map(i => ({ name: i.drug_name, dose: i.dose, frequency: i.frequency, duration: i.duration }))
+              : (suggested || []);
+          %>
+          <% if (rxRows.length) { rxRows.forEach(r => { %>
             <tr class="rx-row">
-              <td><input class="input" name="drug_name" list="drugList" value="<%= i.drug_name %>" required></td>
-              <td><input class="input" name="dose" value="<%= i.dose || '' %>" placeholder="1 قرص"></td>
-              <td><input class="input" name="frequency" value="<%= i.frequency || '' %>" placeholder="مرتين يوميًا"></td>
-              <td><input class="input" name="duration" value="<%= i.duration || '' %>" placeholder="5 أيام"></td>
+              <td><input class="input" name="drug_name" list="drugList" value="<%= r.name %>" required></td>
+              <td><input class="input" name="dose" value="<%= r.dose || '' %>" placeholder="1 قرص"></td>
+              <td><input class="input" name="frequency" value="<%= r.frequency || '' %>" placeholder="مرتين يوميًا"></td>
+              <td><input class="input" name="duration" value="<%= r.duration || '' %>" placeholder="5 أيام"></td>
               <td><button class="btn ghost xs rx-del" type="button">✕</button></td>
             </tr>
           <% }) } else { %>
