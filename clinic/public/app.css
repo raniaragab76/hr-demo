@@ -53,12 +53,12 @@ body.app { display: flex; height: 100vh; min-height: 100vh; align-items: stretch
 .brand-text strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-text span { font-size: 11px; color: rgba(255,255,255,.62); }
 .nav { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; flex: 1; overflow-y: auto; }
-/* the sidebar scrolls when the screen is short, but its scrollbar must not read as a white strip */
-.nav, .sidebar { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+/* the sidebar scrolls when the screen is short, but its scrollbar must not read as a white strip:
+   transparent until the pointer is over the sidebar, then a thin thumb on the green */
 .nav::-webkit-scrollbar, .sidebar::-webkit-scrollbar { width: 6px; height: 6px; }
 .nav::-webkit-scrollbar-track, .sidebar::-webkit-scrollbar-track { background: transparent; }
-.nav::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 999px; }
-.nav::-webkit-scrollbar-thumb:hover, .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.36); }
+.nav::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.sidebar:hover .nav::-webkit-scrollbar-thumb, .sidebar:hover::-webkit-scrollbar-thumb, .nav:hover::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); }
 .nav::-webkit-scrollbar-corner, .sidebar::-webkit-scrollbar-corner { background: transparent; }
 .nav-group { display: flex; flex-direction: column; gap: 3px; }
 .nav-group + .nav-group { border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; }
@@ -87,11 +87,8 @@ body.app { display: flex; height: 100vh; min-height: 100vh; align-items: stretch
 .avatar.xl { width: 60px; height: 60px; font-size: 26px; border-radius: 18px; }
 
 .main { flex: 1; min-width: 0; padding: 22px 28px 30px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
-.main { scrollbar-width: thin; scrollbar-color: rgba(16,24,40,.22) transparent; }
-.main::-webkit-scrollbar { width: 8px; }
-.main::-webkit-scrollbar-track { background: transparent; }
-.main::-webkit-scrollbar-thumb { background: rgba(16,24,40,.22); border-radius: 999px; }
-.main::-webkit-scrollbar-thumb:hover { background: rgba(16,24,40,.34); }
+.main { scrollbar-width: none; }
+.main::-webkit-scrollbar { width: 0; height: 0; }
 .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .topbar .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .topbar-actions { display: flex; gap: 10px; align-items: center; }
