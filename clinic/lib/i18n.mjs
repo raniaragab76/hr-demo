@@ -17,6 +17,7 @@ const D = {
   'nav.group.money': { ar: 'الحسابات', en: 'Accounts' },
   'nav.group.admin': { ar: 'الإدارة', en: 'Administration' },
   'nav.group.platform': { ar: 'المنصة', en: 'Platform' },
+  'nav.menu': { ar: 'القائمة', en: 'Menu' },
   'auth.title': { ar: 'تسجيل الدخول', en: 'Sign in' },
   'auth.subtitle': { ar: 'ادخل ببيانات حسابك في العيادة', en: 'Use your clinic account' },
   'auth.email': { ar: 'البريد الإلكتروني', en: 'Email' },

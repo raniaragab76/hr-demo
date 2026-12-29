@@ -37,7 +37,7 @@
   ].map(g => ({ label: g.label, items: g.keys.map(byKey).filter(Boolean) }))
    .filter(g => g.items.some(i => can(i.perm)));
 %>
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
   <div class="brand">
     <div class="brand-mark"><% if (tenant && tenant.settings && tenant.settings.logoExt) { %><img src="/branding/logo?v=<%= tenant.settings.logoAt || '' %>" alt=""><% } else { %><%= clinicName.trim().charAt(0) %><% } %></div>
     <div class="brand-text">
@@ -71,6 +71,7 @@
     </form>
   </div>
 </aside>
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 <main class="main">
   <header class="topbar">
     <div class="topbar-title">
@@ -78,6 +79,9 @@
       <p class="sub"><%= typeof subtitle !== 'undefined' ? subtitle : '' %></p>
     </div>
     <div class="topbar-actions">
+      <button class="menu-btn" type="button" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
+        <span></span><span></span><span></span>
+      </button>
       <a class="lang-toggle" href="/lang?to=<%= lang === 'ar' ? 'en' : 'ar' %>&back=<%= encodeURIComponent(path) %>"><%= t('landing.lang') %></a>
     </div>
   </header>
@@ -87,3 +91,21 @@
   <% if (typeof err !== 'undefined' && err) { %>
     <div class="flash bad"><%= err === 'conflict' ? t('appt.conflict') : (err === 'off_hours' ? t('appt.off_hours') : (err === 'over' ? t('money.over') : t('flash.error'))) %></div>
   <% } %>
+<script id="drawerScript">
+  (function () {
+    var btn = document.getElementById('menuBtn');
+    var bar = document.getElementById('sidebar');
+    var back = document.getElementById('drawerBackdrop');
+    if (!btn || !bar) return;
+    function setOpen(open) {
+      bar.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (back) back.hidden = !open;
+      document.body.classList.toggle('drawer-open', open);
+    }
+    btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
+    if (back) back.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    Array.prototype.forEach.call(bar.querySelectorAll('a.nav-link'), function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+  })();
+</script>
