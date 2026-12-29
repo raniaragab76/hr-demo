@@ -53,6 +53,13 @@ body.app { display: flex; min-height: 100vh; align-items: stretch; }
 .brand-text strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-text span { font-size: 11px; color: rgba(255,255,255,.62); }
 .nav { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; flex: 1; overflow-y: auto; }
+/* the sidebar scrolls when the screen is short, but its scrollbar must not read as a white strip */
+.nav, .sidebar { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+.nav::-webkit-scrollbar, .sidebar::-webkit-scrollbar { width: 6px; height: 6px; }
+.nav::-webkit-scrollbar-track, .sidebar::-webkit-scrollbar-track { background: transparent; }
+.nav::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 999px; }
+.nav::-webkit-scrollbar-thumb:hover, .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.36); }
+.nav::-webkit-scrollbar-corner, .sidebar::-webkit-scrollbar-corner { background: transparent; }
 .nav-group { display: flex; flex-direction: column; gap: 3px; }
 .nav-group + .nav-group { border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; }
 .nav-group-title { font-size: 10.5px; font-weight: 700; letter-spacing: .7px; color: rgba(255,255,255,.42); padding: 0 12px 3px; }
