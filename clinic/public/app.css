@@ -544,3 +544,7 @@ input[type="color"].input { padding: 3px; max-width: 84px; height: 42px; cursor:
 /* prescription rows: the medicine name needs room and its own direction */
 .rx-table input[name="drug_name"] { min-width: 200px; direction: ltr; text-align: start; }
 .rx-table td:first-child { min-width: 210px; }
+
+/* the prescription table keeps its columns readable inside the narrow card */
+.rx-card { overflow-x: auto; }
+.rx-table { min-width: 480px; }
