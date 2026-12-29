@@ -485,7 +485,10 @@ body.rx-sheet { background: #e9eef1; padding: 20px; }
   .nav-group + .nav-group { border-top: 0; border-inline-start: 1px solid rgba(255,255,255,.16); padding-top: 0; padding-inline-start: 12px; }
   .nav-group-title { white-space: nowrap; padding: 0 4px; font-size: 10px; }
   .nav-link { white-space: nowrap; }
-  .main { padding: 16px; }
+  .main { padding: 16px; min-width: 0; }
+  body.app { overflow-x: hidden; }
+  .card { overflow-x: auto; }
+  .grid-2, .main-col, .side-col { min-width: 0; }
   .auth-shell { grid-template-columns: 1fr; }
   .auth-hero { display: none; }
 }
