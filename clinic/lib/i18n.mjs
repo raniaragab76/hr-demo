@@ -75,6 +75,7 @@ const D = {
   'common.print': { ar: 'طباعة', en: 'Print' },
   'common.back': { ar: 'رجوع', en: 'Back' },
   'common.delete': { ar: 'حذف', en: 'Delete' },
+  'common.edit': { ar: 'تعديل', en: 'Edit' },
   'common.optional': { ar: 'اختياري', en: 'optional' },
   'common.none': { ar: 'لا يوجد', en: 'None' },
   'common.open': { ar: 'فتح', en: 'Open' },
