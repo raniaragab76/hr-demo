@@ -27,6 +27,15 @@
     { key: 'audit', href: '/audit', perm: 'audit.view', label: t('nav.audit') },
     { key: 'settings', href: '/settings', perm: 'settings.manage', label: t('nav.settings') }
   ];
+  const byKey = (k) => nav.find(n => n.key === k);
+  const navGroups = [
+    { label: t('nav.group.daily'), keys: ['dashboard', 'appointments', 'queue', 'screen'] },
+    { label: t('nav.group.patients'), keys: ['patients', 'import'] },
+    { label: t('nav.group.money'), keys: ['money', 'earnings', 'expenses', 'cash', 'reports'] },
+    { label: t('nav.group.admin'), keys: ['schedule', 'staff', 'audit', 'settings'] },
+    { label: t('nav.group.platform'), keys: ['platform'] }
+  ].map(g => ({ label: g.label, items: g.keys.map(byKey).filter(Boolean) }))
+   .filter(g => g.items.some(i => can(i.perm)));
 %>
 <aside class="sidebar">
   <div class="brand">
@@ -37,11 +46,16 @@
     </div>
   </div>
   <nav class="nav">
-    <% nav.forEach(item => { if (!can(item.perm)) return; %>
-      <a class="nav-link <%= page === item.key ? 'active' : '' %>" href="<%= item.href %>">
-        <%- include('icon', { name: item.key }) %>
-        <span><%= item.label %></span>
-      </a>
+    <% navGroups.forEach(g => { %>
+      <div class="nav-group">
+        <span class="nav-group-title"><%= g.label %></span>
+        <% g.items.forEach(item => { if (!can(item.perm)) return; %>
+          <a class="nav-link <%= page === item.key ? 'active' : '' %>" href="<%= item.href %>">
+            <%- include('icon', { name: item.key }) %>
+            <span><%= item.label %></span>
+          </a>
+        <% }) %>
+      </div>
     <% }) %>
   </nav>
   <div class="sidebar-foot">
