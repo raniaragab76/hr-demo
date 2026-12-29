@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title><%= t('rx.title') %> · <%= rx.patient_name %></title>
-  <link rel="stylesheet" href="/public/app.css">
+  <link rel="stylesheet" href="/public/app.css?v=<%= (typeof assetV !== 'undefined' ? assetV : '1') %>">
   <style>:root { --brand: <%= brand %>; }</style>
 </head>
 <body class="rx-sheet">

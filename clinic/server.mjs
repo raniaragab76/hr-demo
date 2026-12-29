@@ -18,6 +18,8 @@ import earningsRoutes from './routes/earnings.mjs';
 
 await ensurePostgres();
 
+const ASSET_V = process.env.RENDER_GIT_COMMIT || String(Date.now());
+
 const app = express();
 const here = new URL('.', import.meta.url).pathname;
 app.set('view engine', 'ejs');
@@ -61,6 +63,7 @@ app.use(async (req, res, next) => {
     req.t = t;
     res.locals.lang = lang;
     res.locals.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    res.locals.assetV = ASSET_V;
     res.locals.t = t;
     res.locals.weekdays = lang === 'ar' ? WEEKDAYS_AR : WEEKDAYS_EN;
     res.locals.fmtDate = (d) => fmtDate(d, lang);
