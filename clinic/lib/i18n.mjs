@@ -18,6 +18,7 @@ const D = {
   'auth.password': { ar: 'كلمة المرور', en: 'Password' },
   'auth.signin': { ar: 'دخول', en: 'Sign in' },
   'auth.invalid': { ar: 'البريد أو كلمة المرور غير صحيحة', en: 'Wrong email or password' },
+  'login.all_clinics': { ar: 'كل العيادات', en: 'All clinics' },
   'auth.tenant_missing': { ar: 'العيادة غير موجودة', en: 'Clinic not found' },
   'auth.demo_accounts': { ar: 'حسابات تجريبية', en: 'Demo accounts' },
   'common.save': { ar: 'حفظ', en: 'Save' },
