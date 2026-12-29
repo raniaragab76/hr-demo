@@ -17,7 +17,10 @@
         <span><%= fmtDate(new Date().toISOString().slice(0, 10)) %></span>
       </div>
     </div>
-    <div class="screen-clock mono" id="clock"></div>
+    <div class="screen-head-actions">
+      <a class="screen-back" href="/dashboard">&rarr; <%= t('screen.back') %></a>
+      <div class="screen-clock mono" id="clock"></div>
+    </div>
   </header>
 
   <% if (!groups.length) { %>

@@ -60,6 +60,16 @@
   <div class="grid-2">
     <section class="card">
       <header class="card-head"><h2><%= t('imp.upload') %></h2></header>
+
+      <h3><%= t('imp.step1') %></h3>
+      <p class="note"><%= t('imp.step1_note') %></p>
+      <p><a class="btn" href="/import/template.csv" download><%= t('imp.download') %></a></p>
+      <p class="muted tiny">
+        <strong><%= t('imp.req') %>:</strong> الاسم ·
+        <strong><%= t('imp.opt') %>:</strong> الهاتف · النوع · تاريخ الميلاد · الرقم القومي · العنوان · ملاحظات
+      </p>
+
+      <h3 style="margin-top:22px"><%= t('imp.step2') %></h3>
       <form method="post" action="/import" enctype="multipart/form-data" class="mini-grid">
         <label class="span-2"><span><%= t('imp.file') %></span>
           <input class="input" type="file" name="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
@@ -67,11 +77,6 @@
         <button class="btn span-2" type="submit"><%= t('imp.read') %></button>
       </form>
       <p class="note"><%= t('imp.hint') %></p>
-      <p class="muted tiny">
-        <%= t('imp.template_hint') %>:
-        <a href="/import/template.csv"><%= t('imp.template') %></a>
-      </p>
-      <p class="muted tiny"><%= t('imp.cols') %>: الاسم · الهاتف · النوع · تاريخ الميلاد · الرقم القومي · العنوان · ملاحظات</p>
     </section>
 
     <aside class="side-col">
